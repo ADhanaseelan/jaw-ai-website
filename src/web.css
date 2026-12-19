@@ -1,0 +1,95 @@
+/* Desktop workspace with the approved app's yellow, neutral surfaces and card language. */
+.web-portal .admin-sidebar{width:248px;background:#1b2024;padding:24px 15px 18px;gap:17px;overflow-y:auto}
+.web-portal .admin-brand{gap:10px;padding:0 12px 20px}
+.web-portal .admin-brand img{width:168px;height:48px}
+.web-brand-name{font-size:22px;letter-spacing:-.8px;color:#f8fbfc;line-height:1.2}
+.web-portal .web-sidebar-menu{gap:5px}
+.web-portal .web-sidebar-menu .admin-menu-label{margin:16px 0 5px;color:#a0abb0;font-size:10px}
+.web-portal .web-sidebar-menu .admin-menu-label:first-child{margin-top:0}
+.web-portal .admin-menu button{min-height:45px;font-size:13px}
+.web-portal .admin-sidebar-bottom{padding-top:14px}
+.web-portal .admin-online-indicator{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.web-portal .web-disconnected{background:#f3ebdb;color:#89611f}
+.web-page-title{display:flex;flex-direction:column;line-height:1.2;gap:5px}
+.web-page-title small{color:var(--admin-muted);font-size:11px}
+.web-page-title strong{font-size:20px;letter-spacing:-.5px}
+.web-portal .web-mobile-brand{display:none}
+.web-portal .admin-topbar{position:relative}
+.web-portal .admin-main{gap:20px;align-items:stretch}
+.web-portal .admin-main>*{width:100%;max-width:1500px;margin-inline:auto;flex-shrink:0}
+.web-page-actions{display:flex;gap:10px;justify-content:flex-end}
+.web-portal .admin-panel{border-radius:14px}
+.web-portal .admin-user-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.web-portal .admin-form-actions{flex-wrap:wrap}
+.web-portal .admin-form-actions>button{min-height:42px}
+.web-list-heading,.web-user-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.web-list-heading h3 small{color:var(--admin-muted);font-weight:500}
+.web-search{display:flex;align-items:center;gap:9px;color:var(--admin-muted);border:1px solid var(--admin-border);padding:0 12px;border-radius:9px;background:var(--admin-bg);min-width:0;min-height:44px}
+.web-search input{min-width:0;flex:1;border:0!important;background:transparent!important;color:var(--admin-text);font:inherit;outline:none;padding:10px 0}
+.web-search:focus-within{outline:2px solid #d9a600;outline-offset:1px}
+.web-user-filters .web-search{flex:1;min-width:180px}
+.web-user-filters select{min-height:44px;max-width:100%;border:1px solid var(--admin-border);color:var(--admin-text);background:var(--admin-bg);border-radius:9px;padding:7px 11px;font:inherit}
+.web-empty{border:1px dashed var(--admin-border);border-radius:10px;padding:28px!important;text-align:center;color:var(--admin-muted)}
+.web-portal .admin-registry-row{gap:9px;padding:16px;border-radius:12px}
+.web-portal .admin-registry-machine{padding:13px}
+.web-portal .admin-user-row{gap:14px;padding:15px 4px}
+.web-portal .admin-user-meta b{font-size:14px}
+.web-portal .admin-user-meta span{font-size:12px}
+.web-portal button:focus-visible{outline:2px solid #be9700;outline-offset:3px}
+.web-portal .admin-quick-actions{max-height:65dvh;overflow-y:auto}
+.web-login{background:#f6f7f8!important;justify-content:center;align-items:center}
+.web-login-brand{display:none}
+.web-login form{background:#fff;color:#232a2d;box-shadow:0 20px 70px #19252c18;border:1px solid #e2e5e6;border-radius:22px;min-height:0;padding:36px!important;width:min(440px,calc(100vw - 36px));gap:15px}
+.web-login form h1{letter-spacing:-1px;font-size:29px}
+.web-login .signin{background:#ffc212!important;color:#24200f!important}
+:root[data-theme="dark"] .web-login{background:#141719!important}
+:root[data-theme="dark"] .web-login form{background:#24272b;color:#fafafa;border-color:#363a40}
+@media(min-width:761px){
+ .web-portal .admin-topbar{height:76px;min-height:76px;padding:12px 29px!important}
+ .web-portal .admin-main{padding:25px 30px!important}
+ .web-portal .dash-root{gap:18px}
+ .web-portal .dash-v3.web-home .dash-kpis{gap:16px}
+ .web-portal .dash-v3.web-home .dash-kpi-action{min-height:125px;padding:20px!important}
+ .web-portal .dash-v3.web-home .dash-kpi-head>span{font-size:13px}
+ .web-portal .dash-v3.web-home .dash-kpi-action b{font-size:32px}
+ .web-portal .dash-v3 .dash-client-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))!important}
+ .web-portal .dash-v3 .dash-client-plant-tile>.dash-site-art{height:155px!important;aspect-ratio:auto!important}
+ .web-portal .dash-v3 .dash-client-plant-tile .dash-plant-image{object-fit:contain!important;max-height:155px}
+ .web-portal .dash-v3 .dash-client-grid .dash-client-plant-tile{max-width:430px}
+ .web-portal .dash-v3 .dash-client-plant-tile .dash-plant-content{padding:15px!important}
+ .web-portal .dash-v3 .dash-machine-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))!important}
+ .web-portal .dash-v3 .dash-machine-camera-preview{min-height:360px;max-height:65vh}
+ .web-portal .dash-v3 .dash-machine-camera-preview img{max-height:65vh;object-fit:contain}
+ .web-portal .admin-report-filters .admin-report-selects{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .web-portal .admin-report-filters .admin-report-selects.custom{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .web-login{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch}
+ .web-login-brand{display:flex;background:#20282d;color:white;flex-direction:column;justify-content:space-between;padding:clamp(35px,5vw,80px);border-right:7px solid #ffc212}
+ .web-login-brand img{width:200px;max-width:80%;height:auto;object-fit:contain}
+ .web-login-brand>div{margin:auto 0}
+ .web-login-brand h1{font-size:clamp(42px,5vw,76px);line-height:1.04;margin:17px 0;color:#fff;letter-spacing:-3px}
+ .web-login-brand p{font-size:17px;max-width:370px;line-height:1.65;color:#d6dddf}
+ .web-login-kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:#ffd24b}
+ .web-login form{align-self:center;justify-self:center}
+}
+@media(min-width:1160px){
+ .web-portal .web-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:stretch}
+ .web-portal .web-home>.dash-kpis,.web-portal .web-home>.dash-section-plants{grid-column:1/-1}
+ .web-portal .web-home>.dash-section{min-width:0}
+ .web-portal .dash-v3 .dash-client-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .web-portal .admin-report-group-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .web-portal .admin-user-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1500px){.web-portal .dash-v3 .dash-client-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:760px){
+ .web-portal .web-page-title{display:none}
+ .web-portal .web-mobile-brand{display:flex}
+ .web-portal .admin-online-indicator{display:none}
+ .web-portal .admin-main{gap:14px}
+ .web-portal .admin-user-form{grid-template-columns:minmax(0,1fr)}
+ .web-portal .web-user-filters .web-search,.web-portal .web-list-heading .web-search{flex:1 1 100%;width:100%}
+ .web-user-filters select{flex:1;min-width:0}
+ .web-portal .admin-registry-machine{padding:9px}
+ .web-portal .admin-user-row{gap:8px}
+ .web-portal .admin-form-actions{justify-content:flex-start}
+ .web-login form{box-shadow:none}
+}

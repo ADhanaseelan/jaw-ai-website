@@ -2,6 +2,8 @@ import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import { User, Lock, Eye, EyeOff } from 'lucide-preact';
 import AdminPortal from './AdminPortal.jsx';
+import {previewEnabled} from './webConfig.js';
+const allowPreview=previewEnabled(import.meta.env.VITE_UI_PREVIEW);
 import { API_URL,signIn,signOut,clearSession,setExpiredHandler } from './liveApi.js';
 import './style.css';
 import './responsive.css';
@@ -11,7 +13,7 @@ import './web.css';
 
 try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light';}catch{}
 
-function Login({onLogin}){
+function Login({onLogin,onPreview}){
   const [username,setUsername]=useState('');
   const [password,setPassword]=useState('');
   const [show,setShow]=useState(false);
@@ -31,12 +33,16 @@ function Login({onLogin}){
     {!API_URL&&<p class="bad" role="alert">Secure API connection required. Use HTTPS or localhost and configure the live backend.</p>}
     {error&&<p class="bad" role="alert">{error}</p>}
     <button class="signin" disabled={busy||!API_URL}>{busy?'Signing in…':'Sign In'}</button>
+    {onPreview&&<button type="button" class="web-preview-back" disabled={busy} onClick={onPreview}>Back to UI preview</button>}
   </form></div>;
 }
 function App(){
   const [account,setAccount]=useState(null);
-  setExpiredHandler(()=>{clearSession();setAccount(null);});
-  const logout=()=>{const pending=signOut();setAccount(null);pending.catch(()=>{});};
-  return account?<AdminPortal key={account.username} account={account} onLogout={logout}/>:<Login onLogin={setAccount}/>;
+  const [loginOpen,setLoginOpen]=useState(!allowPreview);
+  setExpiredHandler(()=>{clearSession();setAccount(null);setLoginOpen(true);});
+  const logout=()=>{const pending=signOut();setAccount(null);setLoginOpen(!allowPreview);pending.catch(()=>{});};
+  if(account)return <AdminPortal key={'live:'+account.username} account={account} onLogout={logout}/>;
+  if(allowPreview&&!loginOpen)return <AdminPortal key="ui-preview" preview onSignIn={()=>setLoginOpen(true)}/>;
+  return <Login onLogin={setAccount} onPreview={allowPreview?()=>setLoginOpen(false):undefined}/>;
 }
 render(<App/>,document.getElementById('app'));

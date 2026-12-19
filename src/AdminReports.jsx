@@ -48,7 +48,7 @@ function MachineSelect({filters,options,onChange,includeTypes=true}){
   </select></label>;
 }
 
-export default function AdminReports({fleet}){
+export default function AdminReports({fleet,preview=false}){
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
   const today=fleet.today||parts.year+'-'+parts.month+'-'+parts.day;
   const [range,setRange]=useState(null);
@@ -59,14 +59,14 @@ export default function AdminReports({fleet}){
   const [loading,setLoading]=useState(false);
   const [refresh,setRefresh]=useState(0);
   useEffect(()=>{
-    if(!range)return;
+    if(!range||preview)return;
     const controller=new AbortController();
     setLoading(true);setHistorical(null);setHistoryError('');
     fetchReport(range.start,range.end,controller.signal).then(result=>{
       if(!controller.signal.aborted){setHistorical(result);setLoading(false);}
     }).catch(error=>{if(!controller.signal.aborted){setHistoryError(error.message);setLoading(false);}});
     return()=>controller.abort();
-  },[range,refresh]);
+  },[range,refresh,preview]);
   const data=range?(historical||emptyFleet()):fleet;
   const valid=range?Boolean(historical)&&!loading:fleet.connected;
 
@@ -106,7 +106,7 @@ export default function AdminReports({fleet}){
           <label>From date<input aria-label="Report start date" type="date" value={start} max={today} onInput={e=>setStart(e.currentTarget.value)}/></label>
           <label>To date<input aria-label="Report end date" type="date" value={end} min={start} max={today} onInput={e=>setEnd(e.currentTarget.value)}/></label>
         </div>
-        <button type="button" class="admin-outline" disabled={!start||!end||end<start||end>today} onClick={()=>{setFilters(defaultReportFilters());setNotice(null);setHistorical(null);setHistoryError('');setRange({start,end});setRefresh(n=>n+1);}}>Apply date range</button>
+        <button type="button" class="admin-outline" disabled={preview||!start||!end||end<start||end>today} onClick={()=>{setFilters(defaultReportFilters());setNotice(null);setHistorical(null);setHistoryError('');setRange({start,end});setRefresh(n=>n+1);}}>Apply date range</button>
         <div class="admin-report-tabs" role="group" aria-label="Report filter mode">
           {[[ 'plant','Plant-wise'],['machine','Machine-wise'],['custom','Custom']].map(([key,label])=><button key={key} type="button" class={filters.mode===key?'selected':''} aria-pressed={filters.mode===key} onClick={()=>change('mode',key)}>{label}</button>)}
         </div>
@@ -124,7 +124,7 @@ export default function AdminReports({fleet}){
     </section>}
     {loading&&<p class="admin-muted" role="status">Loading authorized report…</p>}
     {historyError&&<p class="admin-error" role="alert">{historyError}</p>}
-    {!range&&!fleet.connected&&<p class="admin-error" role="status">Live telemetry unavailable. Reconnect before exporting.</p>}
+    {!preview&&!range&&!fleet.connected&&<p class="admin-error" role="status">Live telemetry unavailable. Reconnect before exporting.</p>}
     <div class="admin-report-scope" role="status"><span>{snapshot.scope.replaceAll(' | ',' · ')} · {range?range.start+' to '+range.end:today}</span><b>{summary.machineCount} machines</b></div>
     <div class="admin-stat-grid admin-report-stats">
       <ReportStat label="Plants" value={summary.plantCount}/>
@@ -134,7 +134,7 @@ export default function AdminReports({fleet}){
     </div>
     <section class="admin-panel admin-report-results">
       <div class="admin-panel-heading"><h3>{snapshot.plantGrouped?'Plant reports':'Machine reports'}</h3>{snapshot.plantGrouped?<Factory size={20}/>:<HardDrive size={20}/>}</div>
-      {!summary.machineCount?<div class="admin-empty"><ChartColumn size={28}/><b>No reports match the selected filters.</b><p>{loading?"Loading report…":valid?"Choose a different plant, machine or date.":"Connect to the server and load a report."}</p><button type="button" class="admin-outline" onClick={reset}>Reset filters</button></div>
+      {!summary.machineCount?<div class="admin-empty"><ChartColumn size={28}/><b>No reports match the selected filters.</b><p>{loading?"Loading report…":valid?"Choose a different plant, machine or date.":preview?"Sign in to load actual reports.":"Connect to the server and load a report."}</p><button type="button" class="admin-outline" onClick={reset}>Reset filters</button></div>
         :snapshot.plantGrouped?<div class="admin-report-group-list">{snapshot.groups.map(group=><PlantReportGroup key={group.id} group={group}/>)}</div>
         :<div class="admin-report-flat-list">{snapshot.rows.map(row=><MachineReportRow key={row.plantId+'/'+row.machineId} row={row} showPlant/>)}</div>}
     </section>

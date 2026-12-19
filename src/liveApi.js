@@ -13,6 +13,7 @@ const pairPath=(plant,machine)=>encodeURIComponent(plant)+'/'+encodeURIComponent
 async function request(path,{method='GET',body,signal}={}){
   if(!API_URL)throw Error('API server not configured. Use HTTPS or localhost, and configure the live server.');
   const sessionToken=token;
+  if(path!=='/api/auth/login'&&!sessionToken)throw Error('Sign in to access live data or save changes.');
   const headers={Accept:'application/json',...(sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{})};
   const timeout=AbortSignal.timeout(10000);
   let r;
@@ -54,10 +55,11 @@ export function disconnectedFleet(previous){
       hz:null,targetHz:null,amps:null,mode:null,feeder:null,aiConfidence:null,alertCount:null,hasReadings:false}))}))};
 }
 
-export function useLiveFleet(){
+export function useLiveFleet(enabled=true){
   const [fleet,setFleet]=useState(emptyFleet);
-  const [error,setError]=useState('Connecting to server…');
+  const [error,setError]=useState(enabled?'Connecting to server…':'');
   useEffect(()=>{
+    if(!enabled)return;
     let stopped=false,seq=0,ws,timer,watchdog,retry=0;
     const lose=()=>{
       if(stopped)return;
@@ -85,7 +87,7 @@ export function useLiveFleet(){
     }
     connect();
     return()=>{stopped=true;seq++;clearTimeout(timer);clearTimeout(watchdog);ws?.close();};
-  },[]);
+  },[enabled]);
   return {fleet,error};
 }
 

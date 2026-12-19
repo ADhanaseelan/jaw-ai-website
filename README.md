@@ -63,11 +63,25 @@ server checks WebSocket Origin too. Do not use wildcard access. Do not put
 passwords or gateway keys in Vite environment variables, which are public in
 the compiled client.
 
+## Temporary login-free UI preview
+
+For the current UI review, the website opens directly to the dashboard by
+default (including the compiled build). This is **not** an authenticated
+account. No backend credentials are fabricated, no real data is fetched,
+and saving plants, machines, user accounts or historical reports requires
+sign-in. All navigation and management forms remain available to inspect.
+Click **Sign in** in the preview notice to connect with a real account.
+
+To restore the login screen on startup, add `VITE_UI_PREVIEW=false` to
+`.env.local` and restart Vite or rebuild. For production/live operation
+always use this setting. This does not change server-side authentication.
+
 ## Production hosting
 
 ```sh
 npm ci
 npm test
+# Set VITE_UI_PREVIEW=false in .env.local before building for live use.
 npm run build
 ```
 

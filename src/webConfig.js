@@ -17,3 +17,8 @@ export const ADMIN_PAGES=['registry','users'];
 export function allowedPage(id, role) {
   return PUBLIC_PAGES.includes(id) || (role==='admin' && ADMIN_PAGES.includes(id)) ? id : 'dashboard';
 }
+
+// Temporary UI review, not authentication. Unknown flag values fail closed.
+export function previewEnabled(value) {
+  return value === undefined || value === '' || value === 'true';
+}

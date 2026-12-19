@@ -1,6 +1,6 @@
 import { Component } from 'preact';
 import { useEffect,useState } from 'preact/hooks';
-import { LayoutDashboard, Factory, ChartColumn, Settings2, UsersRound, ShieldCheck, LogOut, ChevronRight, CircleUserRound, Plus, RefreshCw, Sun, Moon, X, AlertCircle, HardDrive, Search, Copy, Bell, Wifi, WifiOff } from 'lucide-preact';
+import { LayoutDashboard, Factory, ChartColumn, Settings2, UsersRound, ShieldCheck, LogOut, ChevronRight, CircleUserRound, Plus, RefreshCw, Sun, Moon, X, AlertCircle, HardDrive, Search, Copy, Bell, Wifi, WifiOff, LogIn } from 'lucide-preact';
 import {allowedPage} from './webConfig.js';
 import AdminDashboard from './AdminDashboard.jsx';
 import AdminReports from './AdminReports.jsx';
@@ -25,7 +25,7 @@ const PAGE_TITLES=Object.fromEntries([...MENU,...EXTRA].map(x=>[x.id,x.label]));
 const forms={plant:{id:'',name:'',client:'',district:'',logo:'default'},machine:{plantId:'',id:'',name:'',type:'',camera_id:'',source:'plc'}};
 const changeField=(set,key)=>e=>set(s=>({...s,[key]:e.currentTarget.value}));
 
-function Registry({plants,connected,createRequest}){
+function Registry({plants,connected,createRequest,preview=false}){
   const [mode,setMode]=useState(createRequest?.mode||'');
   const [query,setQuery]=useState('');
   const [copied,setCopied]=useState(false);
@@ -40,7 +40,7 @@ function Registry({plants,connected,createRequest}){
   const config=secret?'PLANT_ID='+secret.plant_id+'\nMACHINE_ID='+secret.machine_id+'\nMACHINE_INGEST_KEY='+secret.ingest_key:'';
   const filtered=plants.filter(p=>[p.name,p.client,p.id,p.district,...p.machines.flatMap(m=>[m.name,m.id,m.type])].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const task=async fn=>{
-    if(busy)return;setBusy(true);setNotice(null);
+    if(preview||!connected||busy)return;setBusy(true);setNotice(null);
     try{await fn();}catch(e){setNotice({ok:false,message:e.message});}finally{setBusy(false);}
   };
   const addPlant=e=>{e.preventDefault();task(async()=>{await createPlant(plant);setPlant(forms.plant);setMode('');setNotice({ok:true,message:'Plant registered. Add its actual machines next.'});});};
@@ -55,14 +55,14 @@ function Registry({plants,connected,createRequest}){
   const input=(obj,set,key,label,placeholder,required=true)=><label>{label}<input required={required} value={obj[key]} placeholder={placeholder} maxLength={key==='id'||key==='camera_id'?64:100} pattern={key==='id'||key==='camera_id'?'[A-Za-z0-9][A-Za-z0-9_\\-]*':undefined} onInput={changeField(set,key)}/></label>;
   return <section class="admin-panel">
     <div class="admin-panel-heading"><h3>Register plants & machines</h3><Factory size={20}/></div>
-    <div class="admin-form-actions"><button type="button" class="admin-action" disabled={!connected||busy} onClick={()=>{setMode(mode==='plant'?'':'plant');setSecret(null);}}><Plus size={16}/> Add plant</button><button type="button" class="admin-outline" disabled={!connected||busy||!plants.length} onClick={()=>{setMode(mode==='machine'?'':'machine');setSecret(null);setMachine({...forms.machine,plantId:plants[0]?.id||''});}}><Plus size={16}/> Add machine</button></div>
+    <div class="admin-form-actions"><button type="button" class="admin-action" disabled={(!connected&&!preview)||busy} onClick={()=>{setMode(mode==='plant'?'':'plant');setSecret(null);}}><Plus size={16}/> Add plant</button><button type="button" class="admin-outline" disabled={(!connected&&!preview)||busy||(!plants.length&&!preview)} onClick={()=>{setMode(mode==='machine'?'':'machine');setSecret(null);setMachine({...forms.machine,plantId:plants[0]?.id||''});}}><Plus size={16}/> Add machine</button></div>
     {mode==='plant'&&<form class="admin-user-form" onSubmit={addPlant}>
       {input(plant,setPlant,'id','Plant ID','plant-001')}{input(plant,setPlant,'name','Plant name','Registered plant')}{input(plant,setPlant,'client','Client / company','Company name')}{input(plant,setPlant,'district','District','District',false)}
       <label>Company logo<select value={plant.logo} onChange={changeField(setPlant,'logo')}><option value="default">Nithil / default</option><option value="kannan">Kannan Blue Metals</option><option value="nesans">NESANS</option><option value="pithal">PITHAL</option><option value="rmx">RMX</option></select></label>
       <div class="admin-form-actions"><button type="button" class="admin-outline" onClick={()=>setMode('')}>Cancel</button><button class="admin-action" disabled={busy||!connected}>Save plant</button></div>
     </form>}
     {mode==='machine'&&<form class="admin-user-form" onSubmit={addMachine}>
-      <label>Plant<select required value={machine.plantId} onChange={changeField(setMachine,'plantId')}>{plants.map(p=><option key={p.id} value={p.id}>{p.name} · {p.client}</option>)}</select></label>
+      <label>Plant<select required value={machine.plantId} onChange={changeField(setMachine,'plantId')}><option value="">Choose a registered plant</option>{plants.map(p=><option key={p.id} value={p.id}>{p.name} · {p.client}</option>)}</select></label>
       {input(machine,setMachine,'id','Machine ID','crusher-01')}{input(machine,setMachine,'name','Machine name','Jaw Crusher 01')}{input(machine,setMachine,'type','Machine type','Primary crusher')}{input(machine,setMachine,'camera_id','Camera ID (optional)','CAM-01',false)}
       <label>Gateway source<select value={machine.source} onChange={changeField(setMachine,'source')}><option value="plc">Direct Modbus PLC / AI</option><option value="api">Existing factory software API</option></select></label>
       <div class="admin-form-actions"><button type="button" class="admin-outline" onClick={()=>setMode('')}>Cancel</button><button class="admin-action" disabled={busy||!connected||!machine.plantId}>Save machine</button></div>
@@ -73,14 +73,14 @@ function Registry({plants,connected,createRequest}){
       <div class="admin-form-actions"><button class="admin-outline" type="button" onClick={async()=>{try{await navigator.clipboard.writeText(config);setCopied(true);}catch{setNotice({ok:false,message:"Copy the key manually from the text box."});}}}><Copy size={15}/>{copied?"Copied":"Copy configuration"}</button><button class="admin-outline" type="button" onClick={()=>setSecret(null)}>Hide key</button></div>
     </div>}
     <div class="web-list-heading"><h3>Registered plants <small>({plants.length})</small></h3><label class="web-search"><Search size={17}/><input aria-label="Search registered plants" placeholder="Search plants or machines" value={query} onInput={e=>setQuery(e.currentTarget.value)}/></label></div>
-    {!filtered.length&&<p class="web-empty">{plants.length?"No matching plants.":"No plants registered yet. Create your first plant to get started."}</p>}
+    {!filtered.length&&<p class="web-empty">{plants.length?"No matching plants.":"No plants loaded. Sign in to view or register live plants."}</p>}
     {filtered.map(p=><div key={p.id} class="admin-registry-row"><strong>{p.name} · {p.client}</strong><small>{p.id} · {p.district||'District not set'}</small>
       {p.machines.map(m=><div key={m.id} class="admin-registry-machine"><HardDrive size={17}/><div><b>{m.name}</b><small>{m.id} · {m.source} · {m.online?'Receiving data':'Offline'}</small></div><button type="button" class="admin-small-btn" disabled={busy||!connected} onClick={()=>rotate(p.id,m.id)}>Rotate key</button></div>)}
       {!p.machines.length&&<small>No registered machines</small>}
     </div>)}
   </section>;
 }
-function UsersPanel({account,fleet,createRequest}){
+function UsersPanel({account,fleet,createRequest,preview=false}){
   const [expanded,setExpanded]=useState(Boolean(createRequest));
   const [name,setName]=useState('');
   const [password,setPassword]=useState('');
@@ -94,21 +94,21 @@ function UsersPanel({account,fleet,createRequest}){
   const [roleFilter,setRoleFilter]=useState('all');
   const [activeFilter,setActiveFilter]=useState('all');
   const filtered=users.filter(u=>u.username.toLowerCase().includes(query.trim().toLowerCase())&&(roleFilter==='all'||u.role===roleFilter)&&(activeFilter==='all'||u.active===(activeFilter==='active')));
-  const loadUsers=async()=>{setLoading(true);
+  const loadUsers=async()=>{if(preview)return;setLoading(true);
     try{const r=await adminListUsers();setUsers(r.users||[]);}catch(e){setNotice({ok:false,message:e.message});}finally{setLoading(false);}};
   useEffect(()=>{if(fleet.connected)loadUsers();},[fleet.connected]);
   useEffect(()=>{if(createRequest)setExpanded(true);},[createRequest]);
-  const create=async e=>{e.preventDefault();setBusy(true);setNotice(null);
+  const create=async e=>{e.preventDefault();if(preview||!fleet.connected||busy)return;setBusy(true);setNotice(null);
     try{await adminCreateUser({username:name.trim(),password,role,plant_id:role==='operator'?staffPlant:null});
       setName('');setPassword('');setExpanded(false);setNotice({ok:true,message:'Account created.'});await loadUsers();
     }catch(e){setNotice({ok:false,message:e.message});}finally{setBusy(false);}
   };
-  const toggle=async u=>{if(!window.confirm((u.active?"Disable ":"Enable ")+u.username+"?"))return;setBusy(true);setNotice(null);
+  const toggle=async u=>{if(preview||!fleet.connected||busy)return;if(!window.confirm((u.active?"Disable ":"Enable ")+u.username+"?"))return;setBusy(true);setNotice(null);
     try{await adminSetUserActive(u.username,!u.active);await loadUsers();}catch(e){setNotice({ok:false,message:e.message});}finally{setBusy(false);}
   };
   return <> <div class="admin-section-heading"><h2>User management</h2></div>
     <section class="admin-panel">
-      <div class="admin-panel-heading"><h3>Employee & admin accounts</h3><button class="admin-action" type="button" disabled={!fleet.connected} onClick={()=>{setExpanded(!expanded);setPassword('');}}><Plus size={17}/> Add user</button></div>
+      <div class="admin-panel-heading"><h3>Employee & admin accounts</h3><button class="admin-action" type="button" disabled={!fleet.connected&&!preview} onClick={()=>{setExpanded(!expanded);setPassword('');}}><Plus size={17}/> Add user</button></div>
       {expanded&&<form class="admin-user-form" onSubmit={create}>
         <label>Username<input required minLength={3} maxLength={40} pattern="[A-Za-z][A-Za-z0-9_.\-]{2,39}" value={name} onInput={e=>setName(e.currentTarget.value)} autoComplete="off"/></label>
         <label>Password<input required type="password" minLength={12} maxLength={128} value={password} onInput={e=>setPassword(e.currentTarget.value)} autoComplete="new-password"/></label>
@@ -126,11 +126,11 @@ function UsersPanel({account,fleet,createRequest}){
     </section>
   </>;
 }
-function SettingsPanel({account}){
+function SettingsPanel({account,preview=false}){
   const [theme,setTheme]=useState(()=>document.documentElement.dataset.theme==='dark'?'dark':'light');
   const chooseTheme=value=>{setTheme(value);document.documentElement.dataset.theme=value;try{localStorage.setItem('theme',value);}catch{}};
   return <><div class="admin-section-heading"><h2>Settings</h2></div>
-    <section class="admin-panel"><div class="admin-panel-heading"><h3>Account</h3><ShieldCheck size={20}/></div><div class="admin-detail-list"><div><span>Username</span><b>{account.username}</b></div><div><span>Access role</span><b>{account.role==='admin'?'Administrator':'Operator'}</b></div>{account.plant_id&&<div><span>Assigned plant ID</span><b>{account.plant_id}</b></div>}</div></section>
+    <section class="admin-panel"><div class="admin-panel-heading"><h3>Account</h3><ShieldCheck size={20}/></div><div class="admin-detail-list"><div><span>Username</span><b>{preview?'Not signed in':account.username}</b></div><div><span>Access role</span><b>{preview?'UI preview':account.role==='admin'?'Administrator':'Operator'}</b></div>{account?.plant_id&&<div><span>Assigned plant ID</span><b>{account.plant_id}</b></div>}</div></section>
     <section class="admin-panel admin-appearance-panel"><div class="admin-panel-heading"><h3>Appearance</h3><Sun size={19}/></div>
       <div class="admin-theme-options" role="group" aria-label="Application appearance">
       <button type="button" class={theme==='light'?'selected':''} aria-pressed={theme==='light'} onClick={()=>chooseTheme('light')}><Sun size={19}/> Light mode</button>
@@ -138,16 +138,18 @@ function SettingsPanel({account}){
     <section class="admin-panel"><div class="admin-panel-heading"><h3>Website build</h3></div><p class="admin-muted">{__JAWAI_BUILD_REVISION__}</p></section>
   </>;
 }
-export default function AdminPortal({account,onLogout}){
-  const {fleet,error}=useLiveFleet();
-  const canManage=account.role==='admin';
-  const [active,setActive]=useState(()=>allowedPage(location.hash.slice(1),account.role));
+export default function AdminPortal({account,onLogout,onSignIn,preview=false}){
+  const {fleet,error}=useLiveFleet(!preview);
+  // Preview exposes the management layout, not an authenticated role.
+  const navigationRole=preview?'admin':account.role;
+  const canManage=navigationRole==='admin';
+  const [active,setActive]=useState(()=>allowedPage(location.hash.slice(1),navigationRole));
   const [quickOpen,setQuickOpen]=useState(false);
   const [profile,setProfile]=useState(false);
   const [createRequest,setCreateRequest]=useState(null);
   const [registryRequest,setRegistryRequest]=useState(null);
-  const changePage=id=>{const next=allowedPage(id,account.role);if(location.hash!=='#'+next)location.hash=next;setActive(next);setQuickOpen(false);setProfile(false);};
-  useEffect(()=>{const change=()=>{setActive(allowedPage(location.hash.slice(1),account.role));setQuickOpen(false);setProfile(false);};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[account.role]);
+  const changePage=id=>{const next=allowedPage(id,navigationRole);if(location.hash!=='#'+next)location.hash=next;setActive(next);setQuickOpen(false);setProfile(false);};
+  useEffect(()=>{const change=()=>{setActive(allowedPage(location.hash.slice(1),navigationRole));setQuickOpen(false);setProfile(false);};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[navigationRole]);
   const navButton=item=>{const Icon=item.icon;return <button key={item.id} type="button" class={active===item.id?'selected':''} aria-current={active===item.id?'page':undefined} onClick={()=>changePage(item.id)}><Icon size={19}/><span>{item.label}</span>{active===item.id&&<ChevronRight size={15}/>}</button>;};
   const startRegistry=mode=>{if(canManage){setRegistryRequest({mode});changePage('registry');}};
 
@@ -158,21 +160,22 @@ export default function AdminPortal({account,onLogout}){
       <nav class="admin-menu web-sidebar-menu" aria-label="Admin navigation"><p class="admin-menu-label">MONITORING</p>{[...MENU.slice(0,3),EXTRA[0]].map(navButton)}
       {canManage&&<><p class="admin-menu-label">ADMINISTRATION</p>{EXTRA.slice(1).map(navButton)}</>}
       <p class="admin-menu-label">PREFERENCES</p>{navButton(MENU[3])}</nav>
-      <div class="admin-sidebar-bottom"><span class="admin-role"><ShieldCheck size={16}/> {canManage?"Administrator":"Operator"}</span><button type="button" class="admin-exit" onClick={onLogout}><LogOut size={18}/> Sign out</button></div>
+      <div class="admin-sidebar-bottom"><span class="admin-role"><ShieldCheck size={16}/> {preview?"UI preview":canManage?"Administrator":"Operator"}</span><button type="button" class="admin-exit" onClick={preview?onSignIn:onLogout}>{preview?<LogIn size={18}/>:<LogOut size={18}/>} {preview?"Sign in":"Sign out"}</button></div>
     </aside>
     <div class="admin-body">
-      <header class="admin-topbar"><div class="web-page-title"><small>Factory Live</small><strong>{PAGE_TITLES[active]}</strong></div><div class="admin-top-title admin-logo-title web-mobile-brand"><img class="admin-header-logo on-light" src="./logo.png" alt="Nithil Innovations"/><img class="admin-header-logo on-dark" src="./logo-light.png" alt="Nithil Innovations"/></div><div class="admin-identity"><span class={"admin-online-indicator "+(fleet.connected?"":"web-disconnected")}>{fleet.connected?<Wifi size={14}/>:<WifiOff size={14}/>} {fleet.connected?"Server connected":"Disconnected"}</span><span class="admin-identity-name">{account.username}</span><button type="button" class="admin-profile-button" aria-label="Account details" onClick={()=>setProfile(open=>!open)}><CircleUserRound size={28}/></button><button type="button" class="admin-mobile-signout" onClick={onLogout} aria-label="Sign out"><LogOut size={18}/></button></div></header>
+      <header class="admin-topbar"><div class="web-page-title"><small>Factory Live</small><strong>{PAGE_TITLES[active]}</strong></div><div class="admin-top-title admin-logo-title web-mobile-brand"><img class="admin-header-logo on-light" src="./logo.png" alt="Nithil Innovations"/><img class="admin-header-logo on-dark" src="./logo-light.png" alt="Nithil Innovations"/></div><div class="admin-identity"><span class={"admin-online-indicator "+(fleet.connected?"":"web-disconnected")}>{fleet.connected?<Wifi size={14}/>:<WifiOff size={14}/>} {preview?"UI preview":fleet.connected?"Server connected":"Disconnected"}</span><span class="admin-identity-name">{preview?"Guest":account.username}</span><button type="button" class="admin-profile-button" aria-label="Account details" onClick={()=>setProfile(open=>!open)}><CircleUserRound size={28}/></button><button type="button" class="admin-mobile-signout" onClick={preview?onSignIn:onLogout} aria-label={preview?"Sign in":"Sign out"}>{preview?<LogIn size={18}/>:<LogOut size={18}/>}</button></div></header>
       <main class="admin-main">
-        {profile&&<section class="admin-panel"><h3>{account.username}</h3><p>{canManage?"Administrator": "Operator · "+(fleet.plants[0]?.name||account.plant_id)}</p><button type="button" class="admin-outline" onClick={()=>setProfile(false)}>Close</button></section>}
+        {profile&&<section class="admin-panel"><h3>{preview?"Guest preview":account.username}</h3><p>{preview?"No authenticated account":canManage?"Administrator": "Operator · "+(fleet.plants[0]?.name||account.plant_id)}</p><button type="button" class="admin-outline" onClick={()=>setProfile(false)}>Close</button></section>}
+        {preview&&<div class="web-preview-notice" role="status"><span><strong>Temporary UI preview</strong> · No live data. Sign in to save plants, machines or users.</span><button type="button" class="admin-outline" onClick={onSignIn}><LogIn size={16}/> Sign in</button></div>}
         {error&&<p class="admin-error" role="status">{error}</p>}
-        {active==='dashboard'&&<DashboardRecovery><AdminDashboard key="dashboard" data={fleet} canManage={canManage}/></DashboardRecovery>}
-        {canManage&&active==='plants'&&<div class="web-page-actions"><button class="admin-outline" onClick={()=>{setRegistryRequest(null);changePage('registry');}}>Manage plants</button><button class="admin-action" disabled={!fleet.connected} onClick={()=>startRegistry('plant')}><Plus size={16}/> Add plant</button></div>}
-        {active==='plants'&&<DashboardRecovery><AdminDashboard key="plants" view="plants" data={fleet} canManage={canManage} onRootBack={()=>changePage('dashboard')}/></DashboardRecovery>}
-        {active==='reports'&&<DashboardRecovery><AdminReports fleet={fleet}/></DashboardRecovery>}
-        {active==='alerts'&&<DashboardRecovery><AdminDashboard key="alerts" view="alerts" data={fleet} canManage={canManage} onRootBack={()=>changePage('dashboard')}/></DashboardRecovery>}
-        {active==='settings'&&<DashboardRecovery><SettingsPanel account={account}/></DashboardRecovery>}
-        {canManage&&active==='registry'&&<DashboardRecovery><div class="admin-section-heading"><h2>Plant management</h2></div><Registry plants={fleet.plants} connected={fleet.connected} createRequest={registryRequest}/></DashboardRecovery>}
-        {canManage&&active==='users'&&<DashboardRecovery><UsersPanel account={account} fleet={fleet} createRequest={createRequest}/></DashboardRecovery>}
+        {active==='dashboard'&&<DashboardRecovery><AdminDashboard key="dashboard" data={fleet} canManage={canManage&&!preview}/></DashboardRecovery>}
+        {canManage&&active==='plants'&&<div class="web-page-actions"><button class="admin-outline" onClick={()=>{setRegistryRequest(null);changePage('registry');}}>Manage plants</button><button class="admin-action" disabled={!fleet.connected&&!preview} onClick={()=>startRegistry('plant')}><Plus size={16}/> Add plant</button></div>}
+        {active==='plants'&&<DashboardRecovery><AdminDashboard key="plants" view="plants" data={fleet} canManage={canManage&&!preview} onRootBack={()=>changePage('dashboard')}/></DashboardRecovery>}
+        {active==='reports'&&<DashboardRecovery><AdminReports fleet={fleet} preview={preview}/></DashboardRecovery>}
+        {active==='alerts'&&<DashboardRecovery><AdminDashboard key="alerts" view="alerts" data={fleet} canManage={canManage&&!preview} onRootBack={()=>changePage('dashboard')}/></DashboardRecovery>}
+        {active==='settings'&&<DashboardRecovery><SettingsPanel account={account} preview={preview}/></DashboardRecovery>}
+        {canManage&&active==='registry'&&<DashboardRecovery><div class="admin-section-heading"><h2>Plant management</h2></div><Registry plants={fleet.plants} connected={fleet.connected} createRequest={registryRequest} preview={preview}/></DashboardRecovery>}
+        {canManage&&active==='users'&&<DashboardRecovery><UsersPanel account={account} fleet={fleet} createRequest={createRequest} preview={preview}/></DashboardRecovery>}
       </main>
     </div>
     <div class="admin-mobile-dock">

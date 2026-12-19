@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveApiOrigin,allowedPage} from '../src/webConfig.js';
+import {resolveApiOrigin,allowedPage,previewEnabled} from '../src/webConfig.js';
 test('website uses its HTTPS origin by default and permits local development proxy',()=>{
   assert.equal(resolveApiOrigin('', 'https://factory.example'), 'https://factory.example');
   assert.equal(resolveApiOrigin('', 'http://127.0.0.1:5173'), 'http://127.0.0.1:5173');
@@ -17,4 +17,11 @@ test('only admins can navigate to registration and account management',()=>{
   }
   assert.equal(allowedPage('reports','operator'),'reports');
   assert.equal(allowedPage('bad','admin'),'dashboard');
+});
+
+test('temporary UI preview opens by default and can be turned off',()=>{
+  assert.equal(previewEnabled(undefined),true);
+  assert.equal(previewEnabled('true'),true);
+  assert.equal(previewEnabled('false'),false);
+  assert.equal(previewEnabled('invalid'),false);
 });

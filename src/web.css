@@ -93,3 +93,7 @@
  .web-portal .admin-form-actions{justify-content:flex-start}
  .web-login form{box-shadow:none}
 }
+
+.web-portal .web-preview-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #dec77c;border-radius:11px;background:#fff6d8;color:#5e490e;font-size:13px;line-height:1.5}
+:root[data-theme="dark"] .web-portal .web-preview-notice{background:#39311a;color:#ffe7a0;border-color:#78642e}
+.web-preview-back{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;padding:10px}

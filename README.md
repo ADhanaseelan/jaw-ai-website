@@ -44,6 +44,16 @@ VITE_API_URL=https://13.204.243.60
 
 The backend must allow `http://127.0.0.1:5173` as an explicit origin for that development configuration.
 
+**Plant logos and other signed media:** the backend returns same-origin relative URLs
+such as `/api/media/plant/{plantId}/logo?exp=...&sig=...`. The local Vite
+proxy now forwards those requests to the `VITE_API_URL` backend, rather than
+always targeting `127.0.0.1:8001`. Restart Vite after updating `.env.local`.
+The Vite development proxy can tolerate a private-IP HTTPS certificate, but
+**a production browser still requires trusted HTTPS for direct API/WebSocket
+access**. Never use `curl -k` as evidence that a browser TLS connection works.
+If a signed image returns 403, refresh the dashboard to obtain a fresh signed
+URL before checking S3 permissions or the media signing secret.
+
 ## Production build
 
 ```sh

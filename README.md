@@ -1,138 +1,112 @@
-# Factory Live — web console
+# Jaw AI — Responsive Admin Website
 
-Responsive companion website for the Nithil Innovations Jaw AI Android app.
-The website and Android application use **one live FastAPI backend and one
-plant registry**. No demo data, default credentials, separate database or
-simulated camera is included in the running website.
+Production-oriented browser companion for the existing Jaw AI Admin Android application, built with Preact and Vite.
 
-## Features
+**Source repository:** [Jaw AI Android application](https://github.com/ADhanaseelan/jaw-ai-app), Admin Portal source. The website shares the production FastAPI backend; it does **not** use a separate database, seeded users or fake production telemetry. The Android repository has not been modified by this website rollout.
 
-- Desktop navigation sidebar; mobile browser bottom navigation matching the app.
-- Live dashboard, machine operating status, production/runtime history and alerts.
-- Client plant directory, search, district/machine-type filters (closed by
-  default), GPS map, saved plant locations and optional device geolocation.
-- Plant → machine → machine camera; camera streams are authenticated and
-  scoped to the selected machine, never to a generic plant-wide fallback.
-- Reports by plant, machine type or custom plant/machine selection; date range,
-  PDF download and browser file sharing (where supported). Filters collapsed
-  by default.
-- Admin-only plant and machine registration, source selection (direct PLC/AI
-  or existing factory API), per-machine gateway key rotation and copy.
-- Admin-only user creation, administrator/operator roles, assignment to a
-  single registered plant, account enable/disable, account search and filters.
-- Operator accounts read only their assigned plant. Access is enforced by
-  the shared server, not just hidden navigation.
-- Light/dark theme; authentication token held only in memory.
+## Screens and functionality
 
-## Prerequisites
+- Secure account sign-in and sign-out; authorization is enforced by FastAPI.
+- Responsive overview with plant and machine KPIs, status, history, alerts and charts.
+- Plant directory with search, filters, GPS map and machine drill-down.
+- Machine details and authenticated plant/machine-specific camera streaming.
+- Admin plant registration, machine registration and gateway-key rotation.
+- Admin account creation, plant assignment and active/inactive controls.
+- Plant/machine/custom reports, historical date range, PDF export and browser sharing.
+- Alerts, account profile, role information and persistent light/dark appearance.
 
-Node.js 22.12+ or 24 LTS, npm, Git, and the **multi-plant** backend in the
-[Android repository](https://github.com/ADhanaseelan/jaw-ai-app/tree/feature/admin-demo-standalone-20261218).
-Use the live service described in
-[backend/deploy/LIVE-README.md](https://github.com/ADhanaseelan/jaw-ai-app/blob/feature/admin-demo-standalone-20261218/backend/deploy/LIVE-README.md)
-(`backend/live_app.py`, port 8001). The older single-machine API on port 8000
-is not compatible. Use the actual backend admin account created upon deployment.
+**Role model:** `admin` may manage plants, machines and users; `operator` is restricted to its assigned plant by backend authorization. No PLC or equipment-write operations are exposed.
 
-## Run on Windows
+## Required production services
 
-```cmd
-cd /d "E:\Downloads"
-git clone https://github.com/ADhanaseelan/jaw-ai-website.git
-cd jaw-ai-website
-npm ci
-npm run dev
-```
+- Backend: `https://13.204.243.60` (current IP-based HTTPS endpoint).
+- API: `/api/auth/login`, `/api/admin/*`, `/api/reports`.
+- WebSockets: `/ws/app`, `/ws/camera/{plantId}/{machineId}`.
+- Backend storage: existing DynamoDB and S3; no credential or DB migration.
 
-Open **http://127.0.0.1:5173**. With no environment variable, the local Vite
-server proxies API and WebSocket calls to `http://127.0.0.1:8001`, so run
-the backend locally first. Do not expose the Vite development server publicly.
+**Important:** Successful HTTPS `/health` alone does not prove browser login and WebSocket access. For a website hosted on a separate domain, explicitly add its **exact HTTPS origin** to the backend `LIVE_CORS_ORIGINS` (and retain existing Android origins), restart the backend, and verify browser login, `/ws/app` and camera access. The backend also validates WebSocket `Origin`. Never set wildcard origins.
 
-To use an existing EC2 live HTTPS server instead, stop Vite, create
-`.env.local` (see `.env.example`), substitute the **actual** HTTPS origin,
-and restart Vite:
+## Local development
 
-```cmd
-echo VITE_API_URL=https://YOUR-REAL-LIVE-DOMAIN>.env.local
-npm run dev
-```
-
-The backend's `LIVE_CORS_ORIGINS` must explicitly include
-`http://127.0.0.1:5173` for development and the actual website's
-HTTPS origin for production; keep existing Android origins as well. The
-server checks WebSocket Origin too. Do not use wildcard access. Do not put
-passwords or gateway keys in Vite environment variables, which are public in
-the compiled client.
-
-## Temporary login-free UI preview
-
-For the current UI review, the website opens directly to the dashboard by
-default (including the compiled build). This is **not** an authenticated
-account. No backend credentials are fabricated, no real data is fetched,
-and saving plants, machines, user accounts or historical reports requires
-sign-in. All navigation and management forms remain available to inspect.
-Click **Sign in** in the preview notice to connect with a real account.
-
-To restore the login screen on startup, add `VITE_UI_PREVIEW=false` to
-`.env.local` and restart Vite or rebuild. For production/live operation
-always use this setting. This does not change server-side authentication.
-
-## Production hosting
+Node.js 22+ or 24 LTS:
 
 ```sh
 npm ci
 npm test
-# Set VITE_UI_PREVIEW=false in .env.local before building for live use.
+npm run dev
+```
+
+Local Vite at `http://127.0.0.1:5173` proxies API and WebSocket paths to `127.0.0.1:8001` when `VITE_API_URL` is unset. To test against production from a local browser, create ignored `.env.local`:
+
+```dotenv
+VITE_API_URL=https://13.204.243.60
+```
+
+The backend must allow `http://127.0.0.1:5173` as an explicit origin for that development configuration.
+
+**Plant logos and other signed media:** the backend returns same-origin relative URLs
+such as `/api/media/plant/{plantId}/logo?exp=...&sig=...`. The local Vite
+proxy now forwards those requests to the `VITE_API_URL` backend, rather than
+always targeting `127.0.0.1:8001`. Restart Vite after updating `.env.local`.
+The Vite development proxy can tolerate a private-IP HTTPS certificate, but
+**a production browser still requires trusted HTTPS for direct API/WebSocket
+access**. Never use `curl -k` as evidence that a browser TLS connection works.
+If a signed image returns 403, refresh the dashboard to obtain a fresh signed
+URL before checking S3 permissions or the media signing secret.
+
+## Production build
+
+```sh
+npm ci
+npm test
 npm run build
 ```
 
-Deploy `dist/` to an HTTPS web server. If `VITE_API_URL` is set, the build
-uses that HTTPS API origin. If it is unset, the build uses the website's own
-origin, allowing an HTTPS reverse proxy in front of the same live backend.
-Example Caddy site block for a hostname you own (replace the placeholder
-hostname and directory; preserve existing sites):
+`.env.production` currently targets `https://13.204.243.60`. To host behind a **same-origin** reverse proxy, override `VITE_API_URL` to an empty string at build time and route `/api/*` and `/ws/*` to the FastAPI backend. This avoids cross-origin requirements and is the preferred deployment architecture.
 
-```caddyfile
-factory.your-domain.example {
-    @backend path /api/* /ws/* /health
-    handle @backend {
-        reverse_proxy 127.0.0.1:8001
+Deploy only `dist/` to an HTTPS website. **GitHub repository push is not the same as web hosting.** No web domain, DNS record, hosting service or TLS certificate for the website was supplied; this repository does not change EC2/Nginx or DNS.
+
+Example Nginx routing for a **separate** web hostname (adapt TLS certificates and add HTTPS/HTTP redirect):
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name admin.example.com;
+    # Configure real certificate and private key for admin.example.com.
+    root /var/www/jaw-ai-website;
+    index index.html;
+    location /api/ { proxy_pass http://127.0.0.1:8001; proxy_set_header Host $host; }
+    location /ws/ {
+        proxy_pass http://127.0.0.1:8001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 75s;
     }
-    handle {
-        root * /var/www/factory-live
-        file_server
-    }
+    location / { try_files $uri $uri/ /index.html; }
 }
 ```
 
-The backend still requires `LIVE_CORS_ORIGINS` with the website origin.
-Use valid HTTPS, keep backend port 8001 private, and follow the existing
-EC2 deployment guide. No server deployment, credentials, DNS or database
-migration is included in this repository. The website does not generate
-telemetry; plant PCs need the configured live gateway and actual data sources.
+Do not modify the existing production Nginx site blindly; verify coexistence and certificate issuance first.
 
-## Tests
+## Security and operational details
 
-`npm test` tests plant selection/camera scoping, filters, map math/location
-parsing, report filtering and PDF construction, role-based navigation and
-secure API origin handling. Test fixtures are used only by the tests.
+- Real login is mandatory. The former unauthenticated UI-preview entrypoint has been removed.
+- Tokens are kept in memory only and discarded on logout, expiration or tab reload.
+- Store no passwords, token values, machine ingest keys, AWS keys or other secrets in `VITE_*` variables.
+- A gateway key is displayed after creation/rotation only for immediate secure transfer.
+- Telemetry and camera require the factory-side gateway to send genuine data; UI code cannot synthesize live readings.
+- Browser PDF download/share follows browser security policies; GPS permission requires a secure context.
+- Cache-sensitive screens and real-time connectivity need browser-device verification.
 
-`scripts/live-smoke.mjs` is an optional local integration check against a
-**disposable isolated** live backend on 8001. It creates plant and user
-records, registers both machine source modes, saves a location, rotates a
-gateway credential, checks reports, permissions and WebSocket snapshots,
-and disables a test account. Never run it against production. Set
-`SMOKE_ISOLATED_DB=yes`, `SMOKE_ADMIN_USER` and `SMOKE_ADMIN_PASSWORD`
-in the local shell to run `node scripts/live-smoke.mjs`.
+## Verification
 
-## Browser differences from the APK
+`npm test` tests configuration and domain logic. The CI workflow builds on Node 22. For release acceptance, manually verify authenticated login, role permissions, every registration/edit action present in this codebase, real WebSocket and camera traffic, PDF exports, and mobile/desktop viewport widths 320, 375, 390, 480, 768, 1024, 1280, 1440 and 1920 pixels.
 
-- PDF downloads use the browser. File sharing requires browser/OS Web Share
-  API support; otherwise download then share the PDF manually.
-- Location needs the browser's permission and HTTPS (or loopback in local
-  testing). Business pins are stored by the server; short map links may need
-  to be opened in Maps and expanded before pasting. Map/address providers
-  require internet and may impose their own quotas and CORS limits.
-- Both web and app sign in to the same server, but sessions are separate.
-  Refreshing a web tab requires signing in again.
-- Monitoring is read-only with respect to production equipment. There are
-  no PLC control/write commands.
+## Branches
+
+- `backup/pre-admin-web-refresh-20261228` — untouched original website snapshot.
+- `feature/admin-web-portal` — website modernization branch.
+- `main` — publish target after tests and review.
+
+The Android application repository is not altered.

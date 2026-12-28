@@ -77,6 +77,12 @@ export function reportScopeLabel(data,filters){
 export const reportProductionLabel=value=>value===null?'—':value.toLocaleString('en-IN')+' t';
 export function makeAdminReportSnapshot(data,filters){
   const rows=filteredReportRows(data,filters);
-  return {filters:{...filters},start:data.start||null,end:data.end||null,generatedAt:data.generatedAt||null,scope:reportScopeLabel(data,filters),rows,summary:summarizeReportRows(rows),groups:groupReportPlants(rows),
+  const permitted=new Set(rows.map(row=>pair(row.plantId,row.machineId)));
+  const alerts=(data.alerts||[]).filter(alert=>permitted.has(pair(alert.plantId,alert.machineId))).map(alert=>{
+    const row=rows.find(row=>row.plantId===alert.plantId&&row.machineId===alert.machineId);
+    return {id:alert.id,description:alert.text||'Alert',plant:row?.plantName||'Unknown plant',
+      machine:row?.machineName||'Unknown machine',severity:alert.severity||'Info',time:alert.time||alert.timestamp||'-'};
+  });
+  return {filters:{...filters},start:data.start||null,end:data.end||null,generatedAt:data.generatedAt||null,scope:reportScopeLabel(data,filters),rows,alerts,summary:summarizeReportRows(rows),groups:groupReportPlants(rows),
     plantGrouped:filters.mode==='plant'||(filters.mode==='custom'&&filters.order==='plant-first')};
 }

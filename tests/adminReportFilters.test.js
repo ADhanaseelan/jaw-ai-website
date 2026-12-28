@@ -77,3 +77,17 @@ test('PDF paginates additional rows',()=>{
   assert.ok(Number(pdf.match(/\/Count (\d+)/)[1])>1);
   assert.ok(pdf.includes('Filtered machine details') && pdf.includes('continued'));
 });
+
+test('PDF includes actual scoped alerts, and excludes other plants',()=>{
+  const snapshot=makeAdminReportSnapshot(data,select(initial(),['plant','plant-001']));
+  assert.deepEqual(snapshot.alerts.map(alert=>alert.id),['a01','a04']);
+  const pdf=buildAdminReportPdf(snapshot);
+  assert.match(pdf,/Filtered alerts/);
+  assert.match(pdf,/Motor load above expected range/);
+  assert.ok(!pdf.includes('Cone crusher stopped'));
+});
+test('No synthetic alerts appear when alert records are absent',()=>{
+  const snapshot=makeAdminReportSnapshot({...data,alerts:[]},initial());
+  assert.equal(snapshot.alerts.length,0);
+  assert.ok(!buildAdminReportPdf(snapshot).includes('Filtered alerts'));
+});

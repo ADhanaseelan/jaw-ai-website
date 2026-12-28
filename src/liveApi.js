@@ -15,7 +15,7 @@ async function request(path,{method='GET',body,signal}={}){
   const sessionToken=token;
   if(path!=='/api/auth/login'&&!sessionToken)throw Error('Sign in to access live data or save changes.');
   const headers={Accept:'application/json',...(sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{})};
-  const timeout=AbortSignal.timeout(10000);
+  const timeout=AbortSignal.timeout(15000);
   let r;
   try{r=await fetch(API_URL+path,{method,headers,body:body!==undefined?JSON.stringify(body):undefined,
     signal:signal?AbortSignal.any([signal,timeout]):timeout,cache:'no-store',redirect:'error'});}
@@ -65,7 +65,7 @@ export function useLiveFleet(enabled=true){
       if(stopped)return;
       seq++;clearTimeout(watchdog);
       try{ws?.close();}catch{}
-      setFleet(disconnectedFleet);setError('Server disconnected. Retrying…');
+      setFleet(disconnectedFleet);setError('Live connection interrupted. Reconnecting to production…');
       timer=setTimeout(connect,Math.min(1000*2**retry++,15000));
     };
     function connect(){

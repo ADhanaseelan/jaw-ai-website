@@ -154,7 +154,14 @@ export default function AdminPortal({account,onLogout,onSignIn,preview=false}){
   const startRegistry=mode=>{if(canManage){setRegistryRequest({mode});changePage('registry');}};
 
   const startAddUser=()=>{if(canManage){setCreateRequest({});changePage('users');}};
-  return <div class="admin-root web-portal">
+  useEffect(()=>{
+    const dismiss=event=>{
+      if(event.key==='Escape'){setQuickOpen(false);setProfile(false);}
+    };
+    window.addEventListener('keydown',dismiss);
+    return ()=>window.removeEventListener('keydown',dismiss);
+  },[]);
+  return <div class="admin-root web-portal" data-app="jaw-ai-admin-web">
     <aside class="admin-sidebar">
       <div class="admin-brand"><img src="./logo-light.png" alt="Nithil Innovations"/><strong class="web-brand-name">Factory Live</strong></div>
       <nav class="admin-menu web-sidebar-menu" aria-label="Admin navigation"><p class="admin-menu-label">MONITORING</p>{[...MENU.slice(0,3),EXTRA[0]].map(navButton)}
@@ -163,8 +170,8 @@ export default function AdminPortal({account,onLogout,onSignIn,preview=false}){
       <div class="admin-sidebar-bottom"><span class="admin-role"><ShieldCheck size={16}/> {preview?"UI preview":canManage?"Administrator":"Operator"}</span><button type="button" class="admin-exit" onClick={preview?onSignIn:onLogout}>{preview?<LogIn size={18}/>:<LogOut size={18}/>} {preview?"Sign in":"Sign out"}</button></div>
     </aside>
     <div class="admin-body">
-      <header class="admin-topbar"><div class="web-page-title"><small>Factory Live</small><strong>{PAGE_TITLES[active]}</strong></div><div class="admin-top-title admin-logo-title web-mobile-brand"><img class="admin-header-logo on-light" src="./logo.png" alt="Nithil Innovations"/><img class="admin-header-logo on-dark" src="./logo-light.png" alt="Nithil Innovations"/></div><div class="admin-identity"><span class={"admin-online-indicator "+(fleet.connected?"":"web-disconnected")}>{fleet.connected?<Wifi size={14}/>:<WifiOff size={14}/>} {preview?"UI preview":fleet.connected?"Server connected":"Disconnected"}</span><span class="admin-identity-name">{preview?"Guest":account.username}</span><button type="button" class="admin-profile-button" aria-label="Account details" onClick={()=>setProfile(open=>!open)}><CircleUserRound size={28}/></button><button type="button" class="admin-mobile-signout" onClick={preview?onSignIn:onLogout} aria-label={preview?"Sign in":"Sign out"}>{preview?<LogIn size={18}/>:<LogOut size={18}/>}</button></div></header>
-      <main class="admin-main">
+      <header class="admin-topbar"><div class="web-page-title"><small>Factory Live</small><strong>{PAGE_TITLES[active]}</strong></div><div class="admin-top-title admin-logo-title web-mobile-brand"><img class="admin-header-logo on-light" src="./logo.png" alt="Nithil Innovations"/><img class="admin-header-logo on-dark" src="./logo-light.png" alt="Nithil Innovations"/></div><div class="admin-identity"><span class={"admin-online-indicator "+(fleet.connected?"":"web-disconnected")}>{fleet.connected?<Wifi size={14}/>:<WifiOff size={14}/>} {preview?"UI preview":fleet.connected?"Server connected":"Disconnected"}</span><span class="admin-identity-name">{preview?"Guest":account.username}</span><button type="button" class="admin-profile-button" aria-label="Account details" aria-expanded={profile} onClick={()=>setProfile(open=>!open)}><CircleUserRound size={28}/></button><button type="button" class="admin-mobile-signout" onClick={preview?onSignIn:onLogout} aria-label={preview?"Sign in":"Sign out"}>{preview?<LogIn size={18}/>:<LogOut size={18}/>}</button></div></header>
+      <main class="admin-main" id="main-content">
         {profile&&<section class="admin-panel"><h3>{preview?"Guest preview":account.username}</h3><p>{preview?"No authenticated account":canManage?"Administrator": "Operator · "+(fleet.plants[0]?.name||account.plant_id)}</p><button type="button" class="admin-outline" onClick={()=>setProfile(false)}>Close</button></section>}
         {preview&&<div class="web-preview-notice" role="status"><span><strong>Temporary UI preview</strong> · No live data. Sign in to save plants, machines or users.</span><button type="button" class="admin-outline" onClick={onSignIn}><LogIn size={16}/> Sign in</button></div>}
         {error&&<p class="admin-error" role="status">{error}</p>}

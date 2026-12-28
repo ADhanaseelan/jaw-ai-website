@@ -1,0 +1,23 @@
+name: Admin Web CI
+on:
+  push:
+    branches: [main, "feature/admin-web-portal"]
+  pull_request:
+    branches: [main]
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Production website build
+        run: npm run build
+      - name: Verify generated website
+        run: test -s dist/index.html && test -d dist/assets

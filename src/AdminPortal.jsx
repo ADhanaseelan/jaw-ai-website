@@ -109,7 +109,7 @@ function UsersPanel({account,fleet,createRequest,preview=false}){
   useEffect(()=>{if(createRequest)setExpanded(true);},[createRequest]);
   const create=async e=>{e.preventDefault();if(preview||!fleet.connected||busy)return;setBusy(true);setNotice(null);
     try{await adminRequestUser({username:name.trim(),password,role,plant_id:role==='operator'?staffPlant:null});
-      setName('');setPassword('');setExpanded(false);setNotice({ok:true,message:'Account submitted for approval.'});await loadUsers();await loadApprovals();
+      setName('');setPassword('');setExpanded(false);setNotice({ok:true,message:'Account created successfully.'});await loadUsers();
     }catch(e){setNotice({ok:false,message:e.message});}finally{setBusy(false);}
   };
   const toggle=async u=>{if(preview||!fleet.connected||busy)return;if(!window.confirm((u.active?"Disable ":"Enable ")+u.username+"?"))return;setBusy(true);setNotice(null);
@@ -187,7 +187,7 @@ export default function AdminPortal({account,onLogout,onSignIn,preview=false}){
     catch(e){setProfileError(e.message);}
   };
   const saveProfile=async e=>{e.preventDefault();if(preview)return;setProfileBusy(true);setProfileError('');
-    try{const info=await updateMyProfile(profileData);setProfileData(info.user||info);setProfileEdit(false);}
+    try{const info=await updateMyProfile(profileData);setProfileData(info.profile||info.user||info);setProfileEdit(false);}
     catch(e){setProfileError(e.message);}finally{setProfileBusy(false);}
   };
   const [createRequest,setCreateRequest]=useState(null);

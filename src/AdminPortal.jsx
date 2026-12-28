@@ -226,7 +226,7 @@ export default function AdminPortal({account,onLogout,onSignIn,preview=false}){
             <div class="admin-form-actions"><button type="button" class="admin-outline" onClick={()=>setProfileEdit(false)}>Cancel</button><button class="admin-action" disabled={profileBusy}>{profileBusy?'Saving…':'Save changes'}</button></div>
           </form>:<><p>{profileData.name||account.username}</p><p class="admin-muted">{profileData.email||'No email'} · {profileData.phone||'No phone'}</p><button type="button" class="admin-outline" onClick={()=>setProfileEdit(true)}><Pencil size={15}/> Edit profile</button></>)}
           <button type="button" class="admin-outline web-profile-logout" onClick={preview?onSignIn:onLogout}>{preview?<LogIn size={16}/>:<LogOut size={16}/>} {preview?'Sign in':'Sign out'}</button>
-        </section>
+        </section>}
         {preview&&<div class="web-preview-notice" role="status"><span><strong>Temporary UI preview</strong> · No live data. Sign in to save plants, machines or users.</span><button type="button" class="admin-outline" onClick={onSignIn}><LogIn size={16}/> Sign in</button></div>}
         {error&&<p class="admin-error" role="status">{error}</p>}
         {active==='dashboard'&&<DashboardRecovery><AdminDashboard key="dashboard" data={fleet} canManage={canManage&&!preview}/></DashboardRecovery>}

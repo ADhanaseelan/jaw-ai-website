@@ -96,6 +96,28 @@ export function buildAdminReportPdf(snapshot,date=new Date()){
       text(500,y+6,group.summary.alertCount+' alerts',8,MUTED);y+=27;
     }
   }
+  // Only report the actual alerts in the authorized filtered snapshot.
+  if(snapshot.alerts?.length){
+    const headers=[{name:'Description',w:195,len:34},{name:'Plant / machine',w:182,len:32},{name:'Severity',w:68,len:12},{name:'Time',w:78,len:15}];
+    const alertHeading=continued=>{
+      if(y+60>787)header(false);
+      y+=14;text(36,y,'Filtered alerts'+(continued?' (continued)':''),12,NAVY,true);y+=19;
+      rect(36,y,523,22,NAVY);
+      let x=36;for(const h of headers){text(x+5,y+5,h.name,8,WHITE,true);x+=h.w;}
+      y+=22;
+    };
+    alertHeading(false);
+    for(const alert of snapshot.alerts){
+      const values=[alert.description,alert.plant+' / '+alert.machine,alert.severity,alert.time];
+      const lines=values.map((v,i)=>wrapText(v,headers[i].len));
+      const height=Math.max(27,Math.max(...lines.map(z=>z.length))*12+9);
+      if(y+height>787){header(false);alertHeading(true);}
+      rect(36,y,523,height,LIGHT);
+      let x=36;for(let i=0;i<headers.length;i++){multi(x+5,y+4,lines[i],8,INK,i===0);x+=headers[i].w;}
+      rect(36,y+height-1,523,1,BORDER);
+      y+=height;
+    }
+  }
   pages.forEach((page,i)=>{ops=page;rect(36,804,523,1,BORDER);text(36,812,'Source: authorized plant readings. Verify coverage and missing measurements.',8,MUTED);text(499,812,'Page '+(i+1)+' / '+pages.length,8,MUTED);});
   const font=name=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+name+' >>';
   const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids ['+pages.map((_,i)=>(5+i*2)+' 0 R').join(' ')+'] /Count '+pages.length+' >>',font('Helvetica'),font('Helvetica-Bold')];

@@ -164,3 +164,20 @@
 @media (prefers-reduced-motion: reduce) {
  .web-portal *, .web-portal *::before, .web-portal *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Shared Admin account management; website navigation and preview are unchanged. */
+.web-portal .web-admin-user-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;position:relative}
+.web-portal .web-user-more{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;padding:0}
+.web-portal .web-danger-action{display:inline-flex;gap:7px;align-items:center;justify-content:center;border:1px solid #d99b9b;border-radius:8px;background:var(--admin-panel,#fff);color:#a72c2c;padding:8px 12px;font-size:12px}
+.web-portal .web-confirm-backdrop{position:fixed;inset:0;background:rgba(15,20,25,.48);z-index:250;display:grid;place-items:center;padding:20px}
+.web-portal .web-confirm-dialog{width:min(100%,440px);display:grid;gap:14px}
+.web-portal .web-admin-records{display:grid;gap:7px;max-height:350px;overflow:auto}
+.web-portal .web-admin-record{padding:12px 0;border-top:1px solid var(--admin-border,#ddd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.web-portal .web-admin-record>div:first-child{display:grid;gap:5px;min-width:0}
+.web-portal .web-admin-record span{color:var(--admin-muted,#677);font-size:12px;overflow-wrap:anywhere}
+.web-portal .web-editable-avatar{position:relative}
+.web-portal .web-avatar-pencil{position:absolute;right:-3px;bottom:-4px;display:grid;place-items:center;background:var(--admin-panel,#fff);border:1px solid var(--admin-border,#ddd);border-radius:50%;width:19px;height:19px}
+.web-portal .web-account-profile{max-width:760px;display:grid;gap:14px}
+.web-portal .web-account-profile .admin-user-form{max-width:560px}
+.web-portal .web-profile-logout{justify-self:start}
+@media(max-width:560px){.web-portal .web-admin-record{align-items:flex-start;flex-direction:column}}

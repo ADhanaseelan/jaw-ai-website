@@ -12,7 +12,7 @@ import './admin.css';
 import './web.css';
 import './factory-premium.css';
 
-try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light';}catch{}
+// The inline bootstrap in index.html sets theme before CSS loads; preserve it.
 
 function Login({onLogin,onPreview}){
   const [username,setUsername]=useState('');

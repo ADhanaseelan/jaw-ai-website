@@ -669,3 +669,15 @@
  .web-portal .fl-live-meta{gap:7px 11px;font-size:11px;padding:10px!important;}
  .web-portal .fl-live-meta-note{width:100%;margin-left:0;}
 }
+
+
+/* Dashboard plant media: display each registered image without grayscale masking. */
+.web-portal .dash-v3.web-home .dash-client-grid>.dash-client-plant-tile>.fl-plant-visual{
+ background:var(--fl-surface2)!important;
+}
+.web-portal .dash-v3.web-home .fl-plant-visual img{
+ width:100%!important;height:100%!important;
+ object-fit:contain!important;object-position:center!important;
+ filter:none!important;opacity:1!important;
+ padding:6px!important;
+}

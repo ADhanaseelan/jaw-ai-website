@@ -57,7 +57,7 @@ function PlantCards({openPlant,compact=false,items}) {
         const offline=plant.machines.filter(m=>m.state==='UNKNOWN').length;
         const plantAlerts=data.connected?plant.machines.reduce((n,m)=>n+(m.alertCount||0),0):null;
         return <button type="button" class="dash-plant-tile dash-client-plant-tile" key={plant.id} onClick={()=>openPlant(plant.id)} aria-label={'View '+plant.name+' for '+plant.client}>
-          {compact?<div class="fl-plant-visual"><img src="/quarry-header.svg" alt="" aria-hidden="true"/><span class={'fl-plant-connection '+(active?'is-active':'is-offline')}><i/>{active?'Active':offline===plant.machines.length?'Offline':'Not running'}</span></div>:<PlantArt plant={plant}/>} 
+          {compact?<div class="fl-plant-visual"><img src={plant.image||"/quarry-header.svg"} alt={plant.name+" registered plant image"} loading="lazy" onError={e=>{if(e.currentTarget.dataset.fallback)return;e.currentTarget.dataset.fallback="true";e.currentTarget.src="/quarry-header.svg";}}/><span class={'fl-plant-connection '+(active?'is-active':'is-offline')}><i/>{active?'Active':offline===plant.machines.length?'Offline':'Not running'}</span></div>:<PlantArt plant={plant}/>} 
           <div class="dash-plant-content">
             <span class="dash-client-label">{plant.client}</span>
             <h3>{plant.name}</h3>

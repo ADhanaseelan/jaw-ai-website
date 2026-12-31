@@ -217,8 +217,8 @@ function PerformanceGraph() {
         </defs>
         {[37,72,107,142,177].map((y,i)=><g key={i}><line x1="41" x2="425" y1={y} y2={y} class="fl-chart-grid"/><text x="3" y={y+4} fill="currentColor" fontSize="12" opacity=".68">{100-i*25}%</text></g>)}
         {series.map(({key,line,areas,points})=><g key={key}>
-          {areas.map((path,i)=><path key={i} d={path} fill={key==='runtime'?'url(#fl-area)':'var(--fl-warning-fill)'} opacity={key==='runtime'?1:.28}/>)}
-          <path d={line} stroke={key==='runtime'?'url(#fl-line)':'var(--fl-warning)'} strokeWidth="3.7" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+          {areas.map((path,i)=><path key={i} d={path} fill={key==='runtime'?'var(--fl-chart-end)':'var(--fl-warning)'} opacity={key==='runtime'?.16:.12}/>)}
+          <path d={line} stroke={key==='runtime'?'var(--fl-chart-end)':'var(--fl-warning)'} strokeWidth="3.7" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
           {points.map(p=><circle key={p.i} cx={p.x} cy={p.y} r="4" fill={key==='runtime'?'var(--fl-chart-end)':'var(--fl-warning)'} stroke="var(--fl-surface)" strokeWidth="2.6"/>)}
         </g>)}
         {(periodData.labels||[]).map((v,i)=>(period==='week'||i%3===0||i===periodData.labels.length-1)&&<text key={i} x={xAt(i)} y="206" fill="currentColor" textAnchor="middle" fontSize="11" opacity=".75">{v}</text>)}

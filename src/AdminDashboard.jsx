@@ -172,53 +172,58 @@ function Alerts({openMachine,limit=6,plantId=null,machineId=null}) {
 }
 function PerformanceGraph() {
   const {data}=useFleet();
-  const [period,setPeriod] = useState('day');
-  const [series,setSeries] = useState('both');
-  const periodData=data.performance[period];
-  const last=key=>[...periodData[key]].reverse().find(v=>Number.isFinite(v));
-  const max=key=>Math.max(1,...periodData[key].filter(Number.isFinite));
-  const xAt=i=>34+i*322/Math.max(1,periodData.labels.length-1);
-  const drawSeries=key=>{
-    const values=periodData[key];
-    const points=values.map((v,i)=>Number.isFinite(v)?{x:xAt(i),y:150-v/max(key)*120,v,i}:null);
-    let path='',previous=false;
-    for(const point of points){
-      if(!point){previous=false;continue;}
-      path+=(previous?' L':' M')+point.x.toFixed(1)+' '+point.y.toFixed(1);previous=true;
+  const [period,setPeriod]=useState('day');
+  const [visible,setVisible]=useState({production:true,runtime:true});
+  const periodData=data.performance?.[period]||{labels:[],production:[],runtime:[]};
+  const last=key=>[...(periodData[key]||[])].reverse().find(Number.isFinite);
+  const seriesKeys=['production','runtime'].filter(key=>visible[key]);
+  const max=key=>Math.max(1,...(periodData[key]||[]).filter(Number.isFinite));
+  const xAt=i=>41+i*380/Math.max(1,(periodData.labels||[]).length-1);
+  const plot=key=>{
+    const points=(periodData[key]||[]).map((v,i)=>Number.isFinite(v)?{x:xAt(i),y:177-v/max(key)*140,v,i}:null);
+    let line='',areaSegments=[],segment=[];
+    for(const p of points){
+      if(p){line+=(line&&!line.endsWith('Z')&&segment.length?' L':' M')+p.x.toFixed(1)+' '+p.y.toFixed(1);segment.push(p);}
+      else if(segment.length){areaSegments.push(segment);segment=[];}
     }
-    return {key,points:points.filter(Boolean),path,color:key==='production'?'#b58b17':'#188d68'};
+    if(segment.length)areaSegments.push(segment);
+    return {key,points:points.filter(Boolean),line,areas:areaSegments.filter(seg=>seg.length>1).map(seg=>'M'+seg[0].x.toFixed(1)+' 177 L'+seg.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' L')+' L'+seg[seg.length-1].x.toFixed(1)+' 177 Z')};
   };
-  const seriesList=(series==='both'?['production','runtime']:[series]).map(drawSeries);
-  const hasData=seriesList.some(x=>x.points.length);
+  const series=seriesKeys.map(plot);
+  const hasData=series.some(item=>item.points.length>0);
+  const toggle=key=>setVisible(v=>({...v,[key]:!v[key]}));
   return <section class="dash-section dash-performance">
     <div class="dash-performance-heading">
-      <SectionHeading title="Performance overview" icon={TrendingUp}/>
+      <SectionHeading title="Performance Overview"/>
       <div class="dash-chart-period" role="group" aria-label="Graph date range">
         <button type="button" class={period==='day'?'active':''} aria-pressed={period==='day'} onClick={()=>setPeriod('day')}>Today</button>
         <button type="button" class={period==='week'?'active':''} aria-pressed={period==='week'} onClick={()=>setPeriod('week')}>Week</button>
+        <button type="button" disabled title="Monthly history is not supplied by the live API">Month</button>
       </div>
     </div>
-    <div class="dash-graph-selector" role="group" aria-label="Visible performance metrics">
-      <button type="button" class={series==='both'?'active':''} aria-pressed={series==='both'} onClick={()=>setSeries('both')}>Both</button>
-      <button type="button" class={series==='production'?'active':''} aria-pressed={series==='production'} onClick={()=>setSeries('production')}><span class="dash-graph-dot prod"/>Production</button>
-      <button type="button" class={series==='runtime'?'active':''} aria-pressed={series==='runtime'} onClick={()=>setSeries('runtime')}><span class="dash-graph-dot run"/>Runtime</button>
+    <div class="fl-series-controls">
+      {['production','runtime'].map(key=><label key={key} class={'fl-series-option '+key}>
+        <input type="checkbox" checked={visible[key]} onChange={()=>toggle(key)}/>
+        <span>{key==='production'?'Production':'Runtime'}</span>
+        <strong>{value(last(key)==null?null:Math.round(last(key)*100)/100,key==='production'?' t':' h')}</strong>
+      </label>)}
     </div>
-    <div class="dash-graph-frame" key={period+'-'+series}>
-      {!hasData?<div class="dash-empty">No measured performance data for this period.</div>:<svg class="dash-graph-svg" viewBox="0 0 385 184" role="img" aria-label={series+' '+period+' measured production and runtime trends'} preserveAspectRatio="none">
-        {[30,70,110,150].map(y=><line key={y} x1="31" x2="360" y1={y} y2={y} stroke="currentColor" strokeDasharray="3 6" opacity=".16"/>)}
-        {[100,67,33,0].map((n,i)=><text key={n} x="2" y={34+i*40} fill="currentColor" fontSize="9" opacity=".55">{n}%</text>)}
-        {seriesList.map(({key,path,color,points})=><g key={key}>
-          <path d={path} stroke={color} strokeWidth="3.3" fill="none" strokeLinecap="round" strokeLinejoin="round" class="dash-animated-path"/>
-          {points.map((p,i)=><circle key={key+i} cx={p.x} cy={p.y} r="3.7" fill={color} stroke="var(--admin-panel)" strokeWidth="2" class="dash-animated-point"/>)}
+    <div class="dash-graph-frame" key={period}>
+      {!hasData?<div class="dash-empty">{seriesKeys.length?'No data yet for the selected period.':'Select Production or Runtime to view the chart.'}</div>:<svg class="dash-graph-svg" viewBox="0 0 455 216" role="img" aria-label={'Measured '+seriesKeys.join(' and ')+' values over '+period} preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="fl-line" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="var(--fl-chart-start)"/><stop offset="100%" stopColor="var(--fl-chart-end)"/></linearGradient>
+          <linearGradient id="fl-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--fl-chart-end)" stopOpacity=".34"/><stop offset="100%" stopColor="var(--fl-chart-start)" stopOpacity=".015"/></linearGradient>
+        </defs>
+        {[37,72,107,142,177].map((y,i)=><g key={i}><line x1="41" x2="425" y1={y} y2={y} class="fl-chart-grid"/><text x="3" y={y+4} fill="currentColor" fontSize="12" opacity=".68">{100-i*25}%</text></g>)}
+        {series.map(({key,line,areas,points})=><g key={key}>
+          {areas.map((path,i)=><path key={i} d={path} fill={key==='runtime'?'url(#fl-area)':'var(--fl-warning-fill)'} opacity={key==='runtime'?1:.28}/>)}
+          <path d={line} stroke={key==='runtime'?'url(#fl-line)':'var(--fl-warning)'} strokeWidth="3.7" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+          {points.map(p=><circle key={p.i} cx={p.x} cy={p.y} r="4" fill={key==='runtime'?'var(--fl-chart-end)':'var(--fl-warning)'} stroke="var(--fl-surface)" strokeWidth="2.6"/>)}
         </g>)}
-        {periodData.labels.map((v,i)=>(period==='week'||i%4===0||i===periodData.labels.length-1)&&<text key={i} x={xAt(i)} y="176" fill="currentColor" textAnchor="middle" fontSize="9" opacity=".7">{v}</text>)}
+        {(periodData.labels||[]).map((v,i)=>(period==='week'||i%3===0||i===periodData.labels.length-1)&&<text key={i} x={xAt(i)} y="206" fill="currentColor" textAnchor="middle" fontSize="11" opacity=".75">{v}</text>)}
       </svg>}
     </div>
-    <div class="dash-performance-summaries">
-      <span><i class="dash-graph-dot prod"/> Production <strong>{value(last('production')==null?null:Math.round(last('production')*100)/100,' t')}</strong></span>
-      <span><i class="dash-graph-dot run"/> Runtime <strong>{value(last('runtime')==null?null:Math.round(last('runtime')*100)/100,' h')}</strong></span>
-    </div>
-    <small class="dash-performance-caption">{period==='day'?'Daily cumulative readings by hour':'Daily totals for the last 7 days'} · Lines scaled to each metric’s maximum; gaps indicate missing readings. Totals are machine readings, not net site output.</small>
+    <small class="dash-performance-caption">{period==='day'?'Hourly cumulative measurements':'Daily totals for the last 7 days'} · Only measured data is shown; missing readings are not interpolated.</small>
   </section>;
 }
 function Home({openPlant,onNavigate,onStatusClick}) {
@@ -234,7 +239,7 @@ function Home({openPlant,onNavigate,onStatusClick}) {
     {name:'Unknown / offline',state:'UNKNOWN',count:unknown,color:'unknown'}
   ];
   return <>
-    <div class="web-operations-hero"><span class="web-hero-eyebrow">FACTORY LIVE / OPERATIONS</span><h1>Operations Dashboard</h1><p>Real-time monitoring, performance and alerts across all plants</p></div>
+    <div class="web-operations-hero"><h1>Operations Dashboard</h1><p>Real-time monitoring, performance and alerts across all plants</p></div>
     <div class="dash-kpis dash-kpis-refined">
       <button type="button" class="dash-kpi-action" onClick={()=>onNavigate('plants')} aria-label="View all plant details">
         <span class="dash-kpi-icon violet"><Factory size={23}/></span><span class="dash-kpi-head"><span>Total Plants</span></span><b>{plants.length}</b>
@@ -248,20 +253,21 @@ function Home({openPlant,onNavigate,onStatusClick}) {
       <div class="dash-kpi-action dash-kpi-runtime" aria-label="Today measured machine runtime"><span class="dash-kpi-icon blue"><Clock3 size={23}/></span><span class="dash-kpi-head"><span>Runtime (Today)</span></span><b>{runtimeToday}</b></div>
     </div>
     <section class="dash-section dash-chart-card">
-      <SectionHeading title="Machine operating status" icon={Activity}/>
+      <SectionHeading title="Machine Operating Status"/>
       <div class="dash-status-chart">
         <div class="dash-chart-ring dash-chart-ring-animated" role="img" aria-label={running+' running, '+stopped+' stopped, '+maintenance+' maintenance, '+unknown+' unknown out of '+total+' machines'}
-          style={{background:`conic-gradient(#1f9c69 0 ${running/denominator*100}%, #df6559 ${running/denominator*100}% ${(running+stopped)/denominator*100}%, #e5b751 ${(running+stopped)/denominator*100}% ${(running+stopped+maintenance)/denominator*100}%, #9aa2a9 ${(running+stopped+maintenance)/denominator*100}% 100%)`}}>
+          style={{background:`conic-gradient(${Array.from({length:total},(_,i)=>{const state=[...Array(running).fill('var(--fl-success)'),...Array(stopped).fill('var(--fl-danger)'),...Array(maintenance).fill('var(--fl-warning)'),...Array(unknown).fill('var(--fl-offline)')][i];return `${state} ${i/denominator*100}% ${(i+1)/denominator*100-.45}%, transparent ${(i+1)/denominator*100-.45}% ${(i+1)/denominator*100}%`}).join(',')||'var(--fl-offline) 0% 100%'})`}}>
           <div class="dash-chart-center"><strong>{total}</strong><span>Machines</span></div>
         </div>
         <div class="dash-chart-stats">
           {groups.map(group=><button type="button" class="dash-chart-stat dash-status-trigger" key={group.state}
             onClick={()=>onStatusClick(group.state)} aria-label={'Show '+group.name.toLowerCase()+' machines'}>
             <span class={'dash-chart-dot '+group.color}/>
-            <span>{group.name}</span><strong>{group.count}</strong><ChevronRight size={14}/>
+            <span>{group.name}</span><strong>{group.count}</strong><small>{Math.round(group.count/denominator*100)}%</small>
           </button>)}
         </div>
       </div>
+      {total>0&&unknown===total&&<div class="fl-offline-banner"><span>No machine is sending its status.</span><button type="button" onClick={()=>onNavigate('plants')}>Check machines</button></div>}
     </section>
     <PerformanceGraph/>
     <PlantCards openPlant={openPlant} compact/>

@@ -512,3 +512,29 @@
  .web-portal .dash-v3.web-home .dash-client-grid .fl-plant-metric b{font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce){.web-portal .dash-v3.web-home .dash-kpi-action{transform:none!important;}}
+
+
+/* Final visual correction: balance and scale at 100% browser zoom. */
+@media (min-width:1180px) {
+  .web-portal .admin-sidebar {width:242px!important;flex-basis:242px!important;}
+  .web-portal .admin-main {padding:20px 26px 35px!important;}
+  .web-portal .admin-main>* {max-width:1540px!important;}
+  .web-portal .dash-v3.web-home {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)!important;gap:17px!important;}
+  .web-portal .web-operations-hero {min-height:134px!important;}
+  .web-portal .web-operations-hero::after {width:47%!important;height:138px!important;}
+  .web-portal .dash-v3.web-home .dash-chart-card,
+  .web-portal .dash-v3.web-home .dash-performance {min-height:365px!important;padding:22px!important;}
+  .web-portal .dash-v3.web-home .dash-chart-ring {width:190px!important;height:190px!important;}
+  .web-portal .dash-v3.web-home .dash-client-grid>.dash-client-plant-tile {min-height:164px!important;}
+}
+.web-portal .web-sidebar-menu button {font-size:14px!important;min-height:44px!important;}
+.web-portal .web-sidebar-menu .admin-menu-label {font-size:11px!important;}
+.web-portal .dash-v3.web-home .dash-kpis>.dash-kpi-action b {font-size:30px!important;}
+.web-portal .dash-v3.web-home .dash-kpis>.dash-kpi-action .dash-kpi-head>span {font-size:13px!important;}
+.web-portal .dash-v3.web-home .dash-section h2 {font-size:19px!important;}
+.web-portal .dash-v3.web-home .dash-graph-svg {display:block!important;max-width:100%;}
+.web-portal .dash-v3.web-home .dash-graph-frame svg path[fill="url(#fl-area)"] {fill:url(#fl-area)!important;}
+.web-portal .dash-v3.web-home .dash-graph-frame svg path[stroke="url(#fl-line)"] {stroke:url(#fl-line)!important;}
+.web-portal .dash-v3.web-home .dash-graph-frame {overflow:hidden;}
+.web-portal .fl-series-controls {font-size:13px;}
+:root[data-theme="dark"] .web-portal .dash-v3.web-home .dash-graph-frame {background:transparent;}

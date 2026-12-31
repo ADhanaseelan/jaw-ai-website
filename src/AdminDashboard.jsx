@@ -222,7 +222,10 @@ function PerformanceGraph() {
   </section>;
 }
 function Home({openPlant,onNavigate,onStatusClick}) {
-  const {plants,total,running,stopped,maintenance,unknown,alertCount}=useFleet();
+  const {plants,total,running,stopped,maintenance,unknown,alertCount,data}=useFleet();
+  const runtimeSeries=data.performance?.day?.runtime||[];
+  const lastRuntime=[...runtimeSeries].reverse().find(v=>Number.isFinite(Number(v))&&v!==null&&v!=='');
+  const runtimeToday=lastRuntime===undefined?'—':(Math.round(Number(lastRuntime)*100)/100).toFixed(2)+' h';
   const denominator=Math.max(1,total);
   const groups=[
     {name:'Running',state:'RUNNING',count:running,color:'running'},
@@ -231,16 +234,18 @@ function Home({openPlant,onNavigate,onStatusClick}) {
     {name:'Unknown / offline',state:'UNKNOWN',count:unknown,color:'unknown'}
   ];
   return <>
+    <div class="web-operations-hero"><span class="web-hero-eyebrow">FACTORY LIVE / OPERATIONS</span><h1>Operations Dashboard</h1><p>Real-time monitoring, performance and alerts across all plants</p></div>
     <div class="dash-kpis dash-kpis-refined">
       <button type="button" class="dash-kpi-action" onClick={()=>onNavigate('plants')} aria-label="View all plant details">
-        <span class="dash-kpi-head"><span>Total plants</span><Factory size={16}/></span><b>{plants.length}</b>
+        <span class="dash-kpi-icon violet"><Factory size={23}/></span><span class="dash-kpi-head"><span>Total Plants</span></span><b>{plants.length}</b>
       </button>
       <button type="button" class="dash-kpi-action" onClick={()=>onNavigate('running')} aria-label="View running machines">
-        <span class="dash-kpi-head"><span>Running machines</span><Activity size={16}/></span><b>{running}<em> / {total}</em></b>
+        <span class="dash-kpi-icon mint"><Activity size={23}/></span><span class="dash-kpi-head"><span>Running Machines</span></span><b>{running}<em> / {total}</em></b>
       </button>
       <button type="button" class="dash-kpi-action" onClick={()=>onNavigate('alerts')} aria-label="View recent alerts">
-        <span class="dash-kpi-head"><span>Alerts</span><Bell size={16}/></span><b>{value(alertCount)}</b>
+        <span class="dash-kpi-icon amber"><AlertTriangle size={23}/></span><span class="dash-kpi-head"><span>Active Alerts</span></span><b>{value(alertCount)}</b>
       </button>
+      <div class="dash-kpi-action dash-kpi-runtime" aria-label="Today measured machine runtime"><span class="dash-kpi-icon blue"><Clock3 size={23}/></span><span class="dash-kpi-head"><span>Runtime (Today)</span></span><b>{runtimeToday}</b></div>
     </div>
     <section class="dash-section dash-chart-card">
       <SectionHeading title="Machine operating status" icon={Activity}/>

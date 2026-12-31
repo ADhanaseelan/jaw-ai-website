@@ -49,21 +49,21 @@ function PlantCards({openPlant,compact=false,items}) {
   const {plants,data}=useFleet();
   items=items||plants;
   return <section class={'dash-section dash-section-plants'+(compact?' dash-home-plant-section':'')}>
-    <SectionHeading title="Client plants" icon={Factory} extra={<span class="dash-count">{items.length} SITES</span>}/>
+    <div class="fl-plants-head"><h2>Client Plants <span>{items.length} sites</span></h2><button type="button" onClick={()=>{window.location.hash='#plants';}}>View all</button></div>
     <div class={'dash-plant-grid dash-client-grid'+(compact?' dash-home-plant-grid':'')}>
       {items.map((plant,index)=>{
         const assigned=plant.assignedUsers;
         const active=plant.machines.filter(m=>m.state==='RUNNING').length;
         const plantAlerts=data.connected?plant.machines.reduce((n,m)=>n+(m.alertCount||0),0):null;
         return <button type="button" class="dash-plant-tile dash-client-plant-tile" key={plant.id} onClick={()=>openPlant(plant.id)} aria-label={'View '+plant.name+' for '+plant.client}>
-          <PlantArt plant={plant}/>
+          {compact?<div class="fl-plant-visual"><img src="/quarry-header.svg" alt="" aria-hidden="true"/><span class={'fl-plant-connection '+(active?'is-active':'is-offline')}><i/>{active?'Partially active':'Offline'}</span></div>:<PlantArt plant={plant}/>} 
           <div class="dash-plant-content">
-            <span class="dash-client-label"><Factory size={12}/>{plant.client}</span>
+            <span class="dash-client-label">{plant.client}</span>
             <h3>{plant.name}</h3>
-            <p class="dash-client-location">{plant.district ? plant.district+" district" : "District not assigned"}</p>
+            <p class="dash-client-location">{plant.district ? plant.district+", TN" : "District not assigned"}</p>
             <div class="dash-client-metrics">
-              <span><HardDrive size={12}/>{active}/{plant.machines.length} running</span>
-              {assigned!=null&&<span><ShieldCheck size={12}/>{assigned} users</span>}
+              <span class="fl-plant-metric"><small>Machines</small><b>{plant.machines.length-active} offline</b></span>
+              {compact?<><span class="fl-plant-metric"><small>Production</small><b>No data</b></span><span class="fl-plant-metric"><small>Power</small><b>No data</b></span></>:assigned!=null&&<span><ShieldCheck size={12}/>{assigned} users</span>}
             </div>
             <div class="dash-client-footer">
               <span class={'dash-plant-state '+(plantStatus(plant)==='All running'?'running':plantStatus(plant)==='Partially active'?'partial':plantStatus(plant)==='Not running'?'stopped':'unknown')}><span class="dash-plant-status-dot"/>{plantStatus(plant)}</span>

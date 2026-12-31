@@ -212,8 +212,8 @@ function PerformanceGraph() {
     <div class="dash-graph-frame" key={period}>
       {!hasData?<div class="dash-empty">{seriesKeys.length?'No data yet for the selected period.':'Select Production or Runtime to view the chart.'}</div>:<svg class="dash-graph-svg" viewBox="0 0 455 216" role="img" aria-label={'Measured '+seriesKeys.join(' and ')+' values over '+period} preserveAspectRatio="none">
         <defs>
-          <linearGradient id="fl-line" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="var(--fl-chart-start)"/><stop offset="100%" stopColor="var(--fl-chart-end)"/></linearGradient>
-          <linearGradient id="fl-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--fl-chart-end)" stopOpacity=".34"/><stop offset="100%" stopColor="var(--fl-chart-start)" stopOpacity=".015"/></linearGradient>
+          <linearGradient id="fl-line" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--fl-chart-start)"/><stop offset="100%" stop-color="var(--fl-chart-end)"/></linearGradient>
+          <linearGradient id="fl-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fl-chart-end)" stop-opacity=".34"/><stop offset="100%" stop-color="var(--fl-chart-start)" stop-opacity=".015"/></linearGradient>
         </defs>
         {[37,72,107,142,177].map((y,i)=><g key={i}><line x1="41" x2="425" y1={y} y2={y} class="fl-chart-grid"/><text x="3" y={y+4} fill="currentColor" fontSize="12" opacity=".68">{100-i*25}%</text></g>)}
         {series.map(({key,line,areas,points})=><g key={key}>

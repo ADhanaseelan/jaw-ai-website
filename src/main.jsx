@@ -10,6 +10,7 @@ import './responsive.css';
 import './color-theme.css';
 import './admin.css';
 import './web.css';
+import './factory-premium.css';
 
 try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light';}catch{}
 

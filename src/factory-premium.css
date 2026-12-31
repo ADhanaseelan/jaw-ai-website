@@ -647,3 +647,25 @@
 .web-portal .fl-plants-head button:hover{border-color:var(--fl-accent)!important;}
 .web-portal .dash-v3.web-home .dash-kpi-action b{color:var(--fl-ink)!important;}
 .web-portal .admin-online-indicator{color:var(--fl-good)!important;}
+
+
+/* Actual live telemetry visibility: browser snapshot, not a mock heartbeat. */
+.web-portal .fl-live-meta{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ padding:10px 15px!important;margin:0!important;
+ font-size:12px;line-height:1.4;
+ border:1px solid var(--fl-edge)!important;border-radius:12px;
+ background:var(--fl-surface)!important;color:var(--fl-muted)!important;
+}
+.web-portal .fl-live-meta strong{color:var(--fl-ink);font-size:12px;}
+.web-portal .fl-live-meta span{white-space:normal;}
+.web-portal .fl-live-meta .fl-live-meta-dot{
+ flex:none;width:8px;height:8px;border-radius:50%;background:#A6A6A6;
+}
+.web-portal .fl-live-meta .fl-live-meta-dot.on{background:var(--fl-good);}
+.web-portal .fl-live-meta .fl-live-meta-dot.off{background:var(--fl-bad);}
+.web-portal .fl-live-meta-note{font-size:10px;margin-left:auto;opacity:.82;}
+@media(max-width:760px){
+ .web-portal .fl-live-meta{gap:7px 11px;font-size:11px;padding:10px!important;}
+ .web-portal .fl-live-meta-note{width:100%;margin-left:0;}
+}

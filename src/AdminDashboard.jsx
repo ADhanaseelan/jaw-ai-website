@@ -240,7 +240,6 @@ function Home({openPlant,onNavigate,onStatusClick}) {
     {name:'Unknown / offline',state:'UNKNOWN',count:unknown,color:'unknown'}
   ];
   return <>
-    <div class="web-operations-hero"><h1>Operations Dashboard</h1><p>Real-time monitoring, performance and alerts across all plants</p></div>
     <div class="dash-kpis dash-kpis-refined">
       <button type="button" class="dash-kpi-action" onClick={()=>onNavigate('plants')} aria-label="View all plant details">
         <span class="dash-kpi-icon violet"><Factory size={23}/></span><span class="dash-kpi-head"><span>Total Plants</span></span><b>{plants.length}</b>

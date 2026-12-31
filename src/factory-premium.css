@@ -592,3 +592,58 @@
 .web-portal .fl-notification i{background:var(--fl-bad);}
 .web-portal .fl-offline-banner button{background:var(--fl-accent)!important;}
 .web-portal .dash-v3.web-home .dash-kpi-action:hover{border-color:var(--fl-accent)!important;box-shadow:none!important;}
+
+
+/* JAW AI shared brand language: restrained yellow accents on neutral surfaces.
+ * Mirrors Admin/User app #ffc212 while preserving live data and page structure. */
+.web-portal {
+ --fl-accent:#FFC212;--fl-chart-start:#C79A09;--fl-chart-end:#E3B31A;
+ --fl-bg:#F6F7F8;--fl-surface:#FFFFFF;--fl-surface2:#F3F4F5;
+ --fl-edge:#E2E5E8;--fl-ink:#222B30;--fl-muted:#6B747A;
+ --admin-accent:#FFC212;--admin-bg:var(--fl-bg);--admin-panel:var(--fl-surface);
+ --admin-text:var(--fl-ink);--admin-muted:var(--fl-muted);--admin-border:var(--fl-edge);
+}
+:root[data-theme="dark"] .web-portal {
+ --fl-accent:#FFC212;--fl-chart-start:#F1BD24;--fl-chart-end:#FFD15A;
+ --fl-bg:#111316;--fl-surface:#202328;--fl-surface2:#2B2F34;
+ --fl-edge:#383D43;--fl-ink:#F5F6F7;--fl-muted:#AEB6BC;
+ --admin-accent:#FFC212;--admin-bg:var(--fl-bg);--admin-panel:var(--fl-surface);
+ --admin-text:var(--fl-ink);--admin-muted:var(--fl-muted);--admin-border:var(--fl-edge);
+}
+.web-portal .admin-sidebar{background:#191D22!important;border-right:1px solid #34383E!important;}
+:root[data-theme="light"] .web-portal .admin-sidebar{background:#FFFFFF!important;border-right:1px solid var(--fl-edge)!important;}
+:root[data-theme="dark"] .web-portal .admin-sidebar{background:#181B20!important;border-right:1px solid var(--fl-edge)!important;}
+.web-portal .web-jaw-mark i,.web-portal .web-jaw-mark i:last-child{background:var(--fl-accent)!important;}
+.web-portal .web-sidebar-menu button.selected,
+:root[data-theme="dark"] .web-portal .web-sidebar-menu button.selected{
+ background:var(--fl-accent)!important;border-color:var(--fl-accent)!important;
+ color:#26220F!important;box-shadow:none!important;
+}
+.web-portal .web-sidebar-menu button:hover{background:rgba(255,194,18,.13)!important;color:var(--fl-ink)!important;}
+:root[data-theme="dark"] .web-portal .web-sidebar-menu button:hover{background:#343127!important;color:#fff!important;}
+.web-portal .web-theme-toggle:hover{border-color:var(--fl-accent)!important;}
+.web-portal :is(button,input,select,textarea){accent-color:var(--fl-accent);}
+.web-portal :is(button,a,input,select):focus-visible{outline:2px solid #D49C00!important;outline-offset:3px;}
+.web-portal .web-operations-hero::after{filter:grayscale(1);opacity:.18!important;}
+.web-portal .dash-v3.web-home .dash-kpis>.dash-kpi-action:nth-child(n){
+ background:var(--fl-surface)!important;border:1px solid var(--fl-edge)!important;
+ box-shadow:none!important;color:var(--fl-ink)!important;
+}
+.web-portal .dash-v3.web-home .dash-kpis>.dash-kpi-action:nth-child(n) .dash-kpi-icon{
+ background:#FFF2BE!important;color:#66500B!important;border:1px solid #F0D26B!important;
+}
+:root[data-theme="dark"] .web-portal .dash-v3.web-home .dash-kpis>.dash-kpi-action:nth-child(n) .dash-kpi-icon{
+ background:#42381C!important;color:#FFD75F!important;border-color:#705C24!important;
+}
+.web-portal .dash-v3.web-home .dash-kpis>.dash-kpi-action:nth-child(n)::after{
+ background:linear-gradient(90deg,var(--fl-accent),var(--fl-edge))!important;opacity:.75!important;
+}
+.web-portal .dash-v3.web-home .dash-kpi-action:hover{border-color:#E5B529!important;transform:translateY(-1px);}
+.web-portal .dash-v3.web-home .dash-chart-period button.active,
+.web-portal .fl-offline-banner button{background:var(--fl-accent)!important;color:#25200B!important;}
+.web-portal .fl-plant-visual img{filter:grayscale(1)!important;opacity:.68;}
+.web-portal .fl-profile-avatar{background:#FFF0AE;color:#50400C;}
+:root[data-theme="dark"] .web-portal .fl-profile-avatar{background:#433916;color:#FFE28B;}
+.web-portal .fl-plants-head button:hover{border-color:var(--fl-accent)!important;}
+.web-portal .dash-v3.web-home .dash-kpi-action b{color:var(--fl-ink)!important;}
+.web-portal .admin-online-indicator{color:var(--fl-good)!important;}

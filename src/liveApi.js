@@ -80,7 +80,7 @@ export function useLiveFleet(enabled=true){
         try{
           const parsed=JSON.parse(e.data);
           if(parsed.type!=='snapshot'||!Array.isArray(parsed.data?.plants))throw Error('Invalid snapshot');
-          retry=0;arm();setFleet(parsed.data);setError('');
+          retry=0;arm();setFleet({...parsed.data,snapshotReceivedAt:new Date().toISOString()});setError('');
         }catch{lose();}
       };
       ws.onclose=e=>{if(stopped||id!==seq)return;if(e.code===4401){if(!stopped)expire();return;}lose();};

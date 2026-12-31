@@ -132,3 +132,13 @@
 @media(prefers-reduced-motion:reduce){
   .web-portal .web-sidebar-menu button,.web-portal .dash-v3 .dash-kpi-action,.web-theme-toggle{transition:none!important}
 }
+
+/* Branded mark and typography, matching the supplied reference without external assets. */
+.web-portal .web-jaw-brand{flex-direction:row;align-items:center;gap:14px;padding-top:8px;padding-bottom:30px;}
+.web-portal .web-jaw-mark{display:flex;align-items:center;gap:6px;width:51px;flex:none;transform:skew(-16deg);}
+.web-portal .web-jaw-mark i{display:block;width:9px;height:32px;border-radius:5px;background:linear-gradient(180deg,#59baff,#9360f2);transform:rotate(33deg);}
+.web-portal .web-jaw-mark i:last-child{height:25px;background:linear-gradient(180deg,#ae86ff,#7855f6);}
+.web-portal .web-jaw-brand-text{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.web-portal .web-jaw-brand-text strong{font-size:22px;color:#f7f8ff;letter-spacing:.2px;line-height:1.1;}
+.web-portal .web-jaw-brand-text small{font-size:11px;color:#afc5de;letter-spacing:.4px;}
+@media(max-width:760px){.web-portal .web-jaw-brand{display:none;}}

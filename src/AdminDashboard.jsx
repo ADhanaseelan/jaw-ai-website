@@ -28,9 +28,21 @@ const plantStatus=plant=>{
   return 'Not running';
 };
 
+// Preserve explicitly configured plant assets. For legacy default-logo records,
+// resolve known client logos already bundled with this website.
+const plantImageSrc=plant=>{
+  const configured=typeof plant.image==='string'?plant.image.trim():'';
+  if(configured&&configured!=='/logo.png'&&configured!=='logo.png')return configured;
+  const key=[plant.name,plant.client].filter(Boolean).join(' ').toLowerCase();
+  if(/kannan/.test(key))return '/admin-client-kannan.svg';
+  if(/\b(rmc|rms|rmx|readymix)\b/.test(key))return '/admin-client-rmx.svg';
+  if(/nesans/.test(key))return '/admin-client-nesans.svg';
+  if(/pithal/.test(key))return '/admin-client-pithal.svg';
+  return configured||'/logo.png';
+};
 function PlantArt({plant}) {
   return <div class="dash-site-art">
-    <img class="dash-plant-image" src={plant.image} alt={plant.client + ' logo'} loading="lazy"/>
+    <img class="dash-plant-image" src={plantImageSrc(plant)} alt={plant.client + ' logo'} loading="lazy"/>
   </div>;
 }
 function StateBadge({ state }) {
@@ -57,7 +69,7 @@ function PlantCards({openPlant,compact=false,items}) {
         const offline=plant.machines.filter(m=>m.state==='UNKNOWN').length;
         const plantAlerts=data.connected?plant.machines.reduce((n,m)=>n+(m.alertCount||0),0):null;
         return <button type="button" class="dash-plant-tile dash-client-plant-tile" key={plant.id} onClick={()=>openPlant(plant.id)} aria-label={'View '+plant.name+' for '+plant.client}>
-          {compact?<div class="fl-plant-visual"><img src={plant.image||"/quarry-header.svg"} alt={plant.name+" registered plant image"} loading="lazy" onError={e=>{if(e.currentTarget.dataset.fallback)return;e.currentTarget.dataset.fallback="true";e.currentTarget.src="/quarry-header.svg";}}/><span class={'fl-plant-connection '+(active?'is-active':'is-offline')}><i/>{active?'Active':offline===plant.machines.length?'Offline':'Not running'}</span></div>:<PlantArt plant={plant}/>} 
+          {compact?<div class="fl-plant-visual"><img src={plantImageSrc(plant)} alt={plant.name+" registered plant image"} loading="lazy" onError={e=>{if(e.currentTarget.dataset.fallback)return;e.currentTarget.dataset.fallback="true";e.currentTarget.src="/quarry-header.svg";}}/><span class={'fl-plant-connection '+(active?'is-active':'is-offline')}><i/>{active?'Active':offline===plant.machines.length?'Offline':'Not running'}</span></div>:<PlantArt plant={plant}/>} 
           <div class="dash-plant-content">
             <span class="dash-client-label">{plant.client}</span>
             <h3>{plant.name}</h3>
@@ -144,7 +156,7 @@ function Overview({openMachine}) {
         aria-label={'Open '+machine.name+' at '+plant.name}
       >
         <div class="dash-machine-feature-media">
-          <img src={plant.image} alt={plant.client+' logo'} loading="lazy"/>
+          <img src={plantImageSrc(plant)} alt={plant.client+' logo'} loading="lazy"/>
           <span class={'dash-machine-feature-status '+stateTone(machine.state)}><span/>{stateLabel(machine.state)}</span>
         </div>
         <div class="dash-machine-feature-body">
@@ -331,7 +343,7 @@ function MachinePage({plant,machine,onBack,onOpenCamera,openMachine}) {
     <Back onClick={onBack}>{plant.name} / Machines</Back>
     <div class="dash-machine-booking">
       <div class="dash-machine-booking-top">
-        <button type="button" class="dash-machine-logo-action" onClick={onOpenCamera} aria-label={"View "+machine.name+" camera"} title="Tap logo to view this machine camera"><img src={plant.image} alt={plant.client+' logo'}/><span class="dash-camera-logo-cue" aria-hidden="true"><Camera size={13}/></span></button>
+        <button type="button" class="dash-machine-logo-action" onClick={onOpenCamera} aria-label={"View "+machine.name+" camera"} title="Tap logo to view this machine camera"><img src={plantImageSrc(plant)} alt={plant.client+' logo'}/><span class="dash-camera-logo-cue" aria-hidden="true"><Camera size={13}/></span></button>
         <div class="dash-machine-booking-heading"><span>MACHINE DETAILS</span><h1>{machine.name}</h1><p>{plant.client} · {plant.name} · {machine.type}</p></div>
         <StateBadge state={machine.state}/>
       </div>
@@ -366,7 +378,7 @@ function MachineCameraPage({plant,machine,onBack}) {
     <Back onClick={onBack}>{machine.name} / Details</Back>
     <section class="dash-section dash-machine-camera-page" aria-label={machine.name+' camera'}>
       <div class="dash-machine-camera-heading">
-        <img src={plant.image} alt={plant.client+' logo'}/>
+        <img src={plantImageSrc(plant)} alt={plant.client+' logo'}/>
         <div><span class="dash-eyebrow">{plant.client} · {plant.name}</span>
           <h1>{machine.name}</h1>
           <p>Machine camera</p>

@@ -252,6 +252,7 @@ function Home({openPlant,onNavigate,onStatusClick}) {
     {name:'Unknown / offline',state:'UNKNOWN',count:unknown,color:'unknown'}
   ];
   return <>
+    <div class="jaw-workspace-intro"><div><span class="jaw-eyebrow">FACTORY LIVE / OVERVIEW</span><h1>Welcome back <span aria-hidden="true">👋</span></h1><p>Here is what is happening across your plants today.</p></div><button type="button" class="jaw-intro-action" onClick={()=>onNavigate("plants")}><Factory size={17}/> View plants</button></div>
     <div class="dash-kpis dash-kpis-refined">
       <button type="button" class="dash-kpi-action" onClick={()=>onNavigate('plants')} aria-label="View all plant details">
         <span class="dash-kpi-icon violet"><Factory size={23}/></span><span class="dash-kpi-head"><span>Total Plants</span></span><b>{plants.length}</b>

@@ -1,0 +1,56 @@
+/* Tailwind v4: compile dashboard utilities only, without global preflight resets. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./TailwindDashboard.jsx";
+
+.web-portal .jaw-tw-root,
+.web-portal .jaw-tw-page {
+  --jaw-surface:#fff;
+  --jaw-subtle:#f5f6f3;
+  --jaw-border:#e5e9e3;
+  --jaw-border-strong:#d7bd61;
+  --jaw-text:#1b2520;
+  --jaw-muted:#6e7c74;
+  --jaw-accent:#ffc212;
+  --jaw-accent-line:#d4a51c;
+  --jaw-accent-soft:#fff4d1;
+  --jaw-accent-ink:#554500;
+  --jaw-accent-text:#2b2306;
+  --jaw-good:#23825c;
+  --jaw-warn:#bb8f24;
+  --jaw-danger:#cb5c68;
+  --jaw-offline:#9da8a2;
+  color:var(--jaw-text);
+}
+:root[data-theme="dark"] .web-portal .jaw-tw-root,
+:root[data-theme="dark"] .web-portal .jaw-tw-page {
+  --jaw-surface:#1c221f;
+  --jaw-subtle:#262e29;
+  --jaw-border:#374039;
+  --jaw-border-strong:#8c722e;
+  --jaw-text:#f1f4f1;
+  --jaw-muted:#afbeb3;
+  --jaw-accent:#ffc212;
+  --jaw-accent-line:#f3c63f;
+  --jaw-accent-soft:#4b401f;
+  --jaw-accent-ink:#ffdc72;
+  --jaw-accent-text:#2b2306;
+  --jaw-good:#5ccb99;
+  --jaw-warn:#e6bd62;
+  --jaw-danger:#ee9299;
+  --jaw-offline:#a8b0aa;
+}
+.web-portal .jaw-tw-root {width:100%;max-width:1520px;margin-inline:auto;min-width:0;}
+@keyframes jaw-enter {
+  from {opacity:0;transform:translateY(11px);}
+  to {opacity:1;transform:translateY(0);}
+}
+.web-portal .jaw-tw-enter {
+  animation:jaw-enter .44s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay:var(--jaw-delay,0ms);
+}
+@media(prefers-reduced-motion:reduce){
+  .web-portal .jaw-tw-enter{animation:none!important;}
+  .web-portal .jaw-tw-page *, .web-portal .jaw-tw-page *::before,
+  .web-portal .jaw-tw-page *::after{transition-duration:0ms!important;}
+}

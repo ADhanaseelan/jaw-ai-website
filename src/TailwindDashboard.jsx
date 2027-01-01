@@ -140,34 +140,66 @@ function PlantCard({plant,onOpen}){
   const machines=Array.isArray(plant.machines)?plant.machines:[];
   const running=machines.filter(m=>m.state==='RUNNING').length;
   const unknown=machines.filter(m=>m.state==='UNKNOWN').length;
-  const status=machines.length===0?'No machines':running?'Active':unknown===machines.length?'Offline':'Not running';
+  const status=machines.length===0?'No machines':running?'Live':unknown===machines.length?'Offline':'Needs attention';
+  const totalProduction=machines.reduce((sum,m)=>sum+(typeof m.production==='number'&&Number.isFinite(m.production)?m.production:0),0);
+  const hasProduction=machines.some(m=>typeof m.production==='number'&&Number.isFinite(m.production));
   return <button type="button" onClick={()=>onOpen(plant.id)}
-    class={surface + ' group flex min-h-[144px] min-w-0 overflow-hidden text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--jaw-border-strong)] ' + focus}>
-    <div class="relative grid w-[35%] max-w-48 shrink-0 place-items-center overflow-hidden border-r border-[var(--jaw-border)] bg-[var(--jaw-subtle)] p-3">
-      <img src={imageFor(plant)} alt={plant.client+' logo'} loading="lazy" class="max-h-28 w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
-        onError={e=>{if(e.currentTarget.dataset.fallback)return;e.currentTarget.dataset.fallback='1';e.currentTarget.src='/logo.png';}}/>
-    </div>
-    <div class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4">
-      <div class="flex items-center justify-between gap-2"><h3 class="truncate text-[15px] font-semibold text-[var(--jaw-text)]">{plant.name}</h3><ArrowRight size={16} class="shrink-0 text-[var(--jaw-muted)]"/></div>
-      <p class="truncate text-[11px] text-[var(--jaw-muted)]">{plant.client}{plant.district?' · '+plant.district+', TN':''}</p>
-      <div class="mt-1 flex flex-wrap items-center gap-2">
-        <span class="rounded-md bg-[var(--jaw-subtle)] px-2 py-1 text-[11px] text-[var(--jaw-muted)]">{machines.length} machines</span>
-        <span class="rounded-md bg-[var(--jaw-subtle)] px-2 py-1 text-[11px] text-[var(--jaw-muted)]">{running} running</span>
-        <span class="rounded-md bg-[var(--jaw-subtle)] px-2 py-1 text-[11px] text-[var(--jaw-muted)]">{status}</span>
+    class={surface+' jaw-reference-plant jaw-tw-enter group flex w-full min-w-0 flex-col gap-3 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--jaw-border-strong)] '+focus}>
+    <div class="flex items-center gap-3">
+      <div class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--jaw-accent)] p-1">
+        <img src={imageFor(plant)} alt={plant.client+' logo'} loading="lazy" class="max-h-10 w-full object-contain" onError={e=>{if(e.currentTarget.dataset.fallback)return;e.currentTarget.dataset.fallback='1';e.currentTarget.src='/logo.png';}}/>
       </div>
+      <div class="min-w-0 flex-1"><h3 class="truncate text-[17px] font-semibold text-[var(--jaw-text)]">{plant.name}</h3>
+      <p class="truncate text-xs text-[var(--jaw-muted)]">{plant.client}{plant.district?' · '+plant.district+', TN':''}</p></div>
+      <span class={'rounded-full px-2.5 py-1 text-[10px] font-semibold '+(running?'bg-[var(--jaw-good-soft)] text-[var(--jaw-good)]':'bg-[var(--jaw-alert-soft)] text-[var(--jaw-danger)]')}>{status}</span>
+    </div>
+    <div class="flex min-h-16 flex-1 flex-col divide-y divide-[var(--jaw-border)] border-t border-[var(--jaw-border)]">
+      {machines.length ? machines.slice(0,3).map(machine=>{
+        const isRunning=machine.state==='RUNNING';
+        return <div key={machine.id} class="flex min-w-0 items-center gap-2 py-2.5">
+          <span class="size-2 shrink-0 rounded-full" style={{background:stateColor[machine.state]||stateColor.UNKNOWN}}/>
+          <span class="min-w-0 flex-1 truncate text-xs font-medium text-[var(--jaw-text)]">{machine.name}</span>
+          <span class={'rounded-md px-2 py-1 text-[10px] '+(isRunning?'bg-[var(--jaw-good-soft)] text-[var(--jaw-good)]':'bg-[var(--jaw-subtle)] text-[var(--jaw-muted)]')}>{machine.state==='UNKNOWN'?'Offline':machine.state==='MAINTENANCE'?'Maintenance':isRunning?'Running':'Stopped'}</span>
+          <span class="hidden text-[10px] text-[var(--jaw-muted)] sm:block">{isRunning&&typeof machine.hz==='number'?machine.hz+' Hz':'—'}</span>
+        </div>;
+      }):<p class="py-3 text-xs text-[var(--jaw-muted)]">No registered machines.</p>}
+      {machines.length>3&&<p class="py-2 text-[11px] text-[var(--jaw-muted)]">+{machines.length-3} more machines</p>}
+    </div>
+    <div class="flex items-center justify-between gap-2 border-t border-[var(--jaw-border)] pt-3 text-xs">
+      <span class="text-[var(--jaw-muted)]">Reported production</span>
+      <strong class="font-semibold text-[var(--jaw-text)]">{hasProduction?totalProduction.toLocaleString('en-IN',{maximumFractionDigits:2})+' t':'No data'}</strong>
+      <ArrowRight size={16} class="shrink-0 text-[var(--jaw-muted)]"/>
     </div>
   </button>;
 }
 
 export default function TailwindDashboard({data,plants,allMachines,running,alertCount,onNavigate,onStatusClick,openPlant}){
   const measuredRuntime=findLast(data.performance?.day?.runtime);
-  return <div class="jaw-tw-page min-w-0 space-y-5 text-[var(--jaw-text)]">
-    <div class="jaw-tw-enter flex flex-wrap items-center justify-between gap-4" style={{'--jaw-delay':'0ms'}}>
-      <div><p class="mb-1 text-[10px] font-bold tracking-[0.16em] text-[var(--jaw-muted)]">FACTORY LIVE / OVERVIEW</p>
-        <h1 class="text-[clamp(22px,2.2vw,30px)] font-semibold tracking-tight">Operations overview</h1>
-        <p class="mt-1 text-xs text-[var(--jaw-muted)]">Monitor your plants and machines in one workspace.</p></div>
-      <button type="button" onClick={()=>onNavigate('plants')} class={'inline-flex items-center gap-2 rounded-lg border border-[var(--jaw-border)] bg-[var(--jaw-surface)] px-4 py-2.5 text-xs font-medium transition-colors hover:bg-[var(--jaw-subtle)] '+focus}><Factory size={16}/> View plants <ArrowRight size={14}/></button>
-    </div>
+  const productionReadings=allMachines.map(m=>m.production).filter(v=>typeof v==='number'&&Number.isFinite(v));
+  const measuredProduction=productionReadings.length?productionReadings.reduce((a,b)=>a+b,0):null;
+  const dashboardProduction=measuredProduction===null?'No production data':measuredProduction.toLocaleString('en-IN',{maximumFractionDigits:2})+' t';
+  return <div class="jaw-tw-page min-w-0 space-y-4 text-[var(--jaw-text)]">
+    <section class="jaw-reference-hero jaw-tw-enter relative isolate flex min-h-[196px] flex-col justify-between gap-5 overflow-hidden rounded-3xl bg-[var(--jaw-accent)] p-6 text-[#241d0a] sm:min-h-[205px] sm:p-7" style={{'--jaw-delay':'0ms'}}>
+      <div class="relative z-10 max-w-2xl">
+        <p class="text-[11px] font-bold tracking-[0.18em]">FACTORY LIVE / OVERVIEW</p>
+        <h1 class="mt-2 text-[clamp(26px,2.7vw,38px)] font-bold leading-tight tracking-tight">Operations overview</h1>
+        <p class="mt-1 text-sm">Monitor your plants and machines in one workspace.</p>
+        <div class="mt-4 flex flex-wrap items-baseline gap-2">
+          <strong class="text-[clamp(25px,3vw,42px)] font-bold leading-none">{dashboardProduction}</strong>
+          <span class="text-sm font-medium">{measuredProduction===null?'Awaiting readings':'latest reported production'}</span>
+        </div>
+      </div>
+      <div class="relative z-10 flex items-end justify-between gap-3">
+        <p class="max-w-[55%] text-xs text-[#58491d]">{data.connected?'Based on current AWS telemetry':'Backend disconnected — readings unavailable'}</p>
+        <button type="button" onClick={()=>onNavigate('plants')} class={'inline-flex items-center gap-2 rounded-xl bg-[#241d0a] px-5 py-3 text-xs font-semibold text-[#ffe36f] transition-transform hover:-translate-y-0.5 '+focus}>
+          View plants <ArrowRight size={16}/>
+        </button>
+      </div>
+      <div aria-hidden="true" class="jaw-hero-art pointer-events-none absolute -right-5 -top-5 size-56 opacity-35 sm:right-5 sm:size-64">
+        <div class="absolute right-6 top-6 size-36 rotate-45 bg-white/50"/>
+        <div class="absolute right-2 top-24 size-44 rotate-[18deg] bg-[#f7b90a]/40"/>
+      </div>
+    </section>
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard index={0} icon={Factory} label="Total plants" value={plants.length} meta="Registered sites" onClick={()=>onNavigate('plants')}/>
       <StatCard index={1} icon={Activity} label="Running machines" value={running + ' / ' + allMachines.length} meta="Reported operating status" onClick={()=>onNavigate('running')}/>

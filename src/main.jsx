@@ -11,6 +11,7 @@ import './color-theme.css';
 import './admin.css';
 import './web.css';
 import './factory-premium.css';
+import './tailwind-dashboard.css';
 
 // The inline bootstrap in index.html sets theme before CSS loads; preserve it.
 

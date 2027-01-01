@@ -125,9 +125,14 @@ function PerformanceChart({ performance }) {
       <svg role="img" aria-label="Actual measured production and runtime readings" viewBox="0 0 430 210" preserveAspectRatio="none" class="h-[215px] w-full overflow-visible text-[var(--jaw-muted)]">
         {[37,69.5,102,134.5,167].map((y,i)=><g key={i}><line x1="38" y1={y} x2="412" y2={y} stroke="var(--jaw-border)" strokeWidth="1"/><text x="0" y={y+4} fill="currentColor" fontSize="10">{100-i*25}%</text></g>)}
         {plotted.map(({key,chunks})=><g key={key}>
-          {chunks.filter(chunk=>chunk.length>1).map((chunk,i)=><path key={'area'+i} d={'M'+chunk[0].x+' 167 L'+chunk.map(p=>p.x+' '+p.y).join(' L')+' L'+chunk[chunk.length-1].x+' 167 Z'} fill={key==='runtime'?'var(--jaw-accent)':'var(--jaw-warn)'} fillOpacity=".12"/>)}
-          {chunks.map((chunk,i)=><g key={'line'+i}><path d={'M'+chunk.map(p=>p.x+' '+p.y).join(' L')} fill="none" stroke={key==='runtime'?'var(--jaw-accent-line)':'var(--jaw-warn)'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
-          {chunk.map(p=><circle key={p.i} cx={p.x} cy={p.y} r="3.6" fill={key==='runtime'?'var(--jaw-accent-line)':'var(--jaw-warn)'} stroke="var(--jaw-surface)" strokeWidth="1.8"/>)}</g>)}
+          {key==='production'
+            ? chunks.flatMap(chunk=>chunk.map(p=><rect key={'bar'+p.i} x={p.x-10} y={p.y} width="20" height={Math.max(1,167-p.y)} rx="4" fill="var(--jaw-accent)" />))
+            : chunks.map((chunk,i)=><g key={'line'+i}>
+              {chunk.length>1&&<path d={'M'+chunk[0].x+' 167 L'+chunk.map(p=>p.x+' '+p.y).join(' L')+' L'+chunk[chunk.length-1].x+' 167 Z'} fill="var(--jaw-accent-line)" fillOpacity=".08"/>}
+              <path d={'M'+chunk.map(p=>p.x+' '+p.y).join(' L')} fill="none" stroke="var(--jaw-accent-line)" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/>
+              {chunk.map(p=><circle key={p.i} cx={p.x} cy={p.y} r="3.5" fill="var(--jaw-accent-line)" stroke="var(--jaw-surface)" strokeWidth="1.7"/>)}
+            </g>)
+          }
         </g>)}
         {labels.map((label,i)=>(i===0||i===labels.length-1||i%Math.max(1,Math.ceil(labels.length/6))===0)&&<text key={i} x={38+i*362/Math.max(1,labels.length-1)} y="195" textAnchor="middle" fill="currentColor" fontSize="10">{dateLabel(label)}</text>)}
       </svg>}

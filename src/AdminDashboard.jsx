@@ -4,6 +4,7 @@ import { emptyPlantSelection, resolvePlantSelection, selectPlant, selectMachine,
 import { Activity, Camera, ArrowLeft, Bell, ChevronRight, Factory, Gauge, HardDrive, LayoutGrid, ShieldCheck, Clock3, Settings2, Zap, TrendingUp, AlertTriangle, MapPin, SlidersHorizontal, Search, MapPinned } from 'lucide-preact';
 import { useMachineCamera } from './liveApi.js';
 import AdminPlantMap from './AdminPlantMap.jsx';
+import TailwindDashboard from './TailwindDashboard.jsx';
 import './admin-dashboard.css';
 
 const FleetContext=createContext(null);
@@ -437,7 +438,7 @@ export default function AdminDashboard({view='dashboard',onRootBack,data,canMana
     mapInfoOpen={mapInfoOpen} setMapInfoOpen={setMapInfoOpen}/>;
   const directoryVisible=view==='plants'||(view==='dashboard'&&homePanel==='plants');
   const isHome=view==='dashboard'&&homePanel==='home'&&!plant;
-  return <FleetContext.Provider value={context}><div class={'dash-root dash-v3 '+(directoryVisible?'dash-plant-directory':'')+(isHome?' web-home':'')}>
+  return <FleetContext.Provider value={context}><div class={isHome?'jaw-tw-root':'dash-root dash-v3 '+(directoryVisible?'dash-plant-directory':'')}>
     {plant && machine && cameraVisible ? <MachineCameraPage plant={plant} machine={machine} onBack={backSelection}/>
       : plant && machine ? <MachinePage plant={plant} machine={machine} onBack={backSelection} onOpenCamera={()=>setSelection(current=>openSelectedCamera(plants,current))} openMachine={openMachine}/>
       : plant ? <PlantPage plant={plant} onBack={backSelection} openMachine={openMachine} backLabel={view==='alerts'?'All alerts':'All plants'}/>
@@ -446,7 +447,7 @@ export default function AdminDashboard({view='dashboard',onRootBack,data,canMana
       : homePanel==='plants' ? <><Back onClick={backToHome}>Dashboard</Back>{directory()}</>
       : homePanel==='running' ? <RunningMachines openMachine={openMachine} onBack={backToHome}/>
       : homePanel==='alerts' ? <><Back onClick={backToHome}>Dashboard</Back><Alerts openMachine={openMachine} limit={alerts.length}/></>
-      : <Home openPlant={openPlant} onNavigate={navigateHome} onStatusClick={setStatusFilter}/>}
+      : <TailwindDashboard data={data} plants={context.plants} allMachines={context.allMachines} running={context.running} alertCount={context.alertCount} openPlant={openPlant} onNavigate={navigateHome} onStatusClick={setStatusFilter}/>}
     {statusFilter && <StatusDialog state={statusFilter} onClose={()=>setStatusFilter(null)} openMachine={openMachine}/>}
   </div></FleetContext.Provider>;
 }

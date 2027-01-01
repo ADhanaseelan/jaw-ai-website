@@ -54,3 +54,43 @@
   .web-portal .jaw-tw-page *, .web-portal .jaw-tw-page *::before,
   .web-portal .jaw-tw-page *::after{transition-duration:0ms!important;}
 }
+
+
+/* Reference yellow/white and near-black/yellow visual language. */
+.web-portal .jaw-tw-root,.web-portal .jaw-tw-page{
+ --jaw-surface:#fff;--jaw-subtle:#fbfaf6;--jaw-border:#eee6cb;
+ --jaw-border-strong:#e2c15e;--jaw-text:#201e17;--jaw-muted:#777367;
+ --jaw-accent:#ffdc59;--jaw-accent-line:#d2a51b;--jaw-accent-soft:#fff3bf;
+ --jaw-accent-ink:#5b4600;--jaw-accent-text:#211a05;--jaw-good:#239b5d;
+ --jaw-good-soft:#e8f7ee;--jaw-alert-soft:#ffebe9;--jaw-warn:#e3b01d;
+ --jaw-danger:#d53d37;--jaw-offline:#a2a4a0;
+}
+:root[data-theme="dark"] .web-portal .jaw-tw-root,
+:root[data-theme="dark"] .web-portal .jaw-tw-page{
+ --jaw-surface:#181818;--jaw-subtle:#101010;--jaw-border:#30302c;
+ --jaw-border-strong:#7a6835;--jaw-text:#f7f3e9;--jaw-muted:#aba89d;
+ --jaw-accent:#ffdc59;--jaw-accent-line:#fff3c1;--jaw-accent-soft:#3e3214;
+ --jaw-accent-ink:#ffdd6f;--jaw-accent-text:#211a05;--jaw-good:#45d984;
+ --jaw-good-soft:#143522;--jaw-alert-soft:#401c1b;--jaw-warn:#f2c63f;
+ --jaw-danger:#ff7274;--jaw-offline:#7f817f;
+}
+.web-portal .jaw-reference-hero{box-shadow:none;}
+.web-portal .jaw-reference-plant{min-height:213px;}
+:root[data-theme="dark"] .web-portal .admin-body,
+:root[data-theme="dark"] .web-portal .admin-main{background:#0b0b0b!important;}
+:root[data-theme="dark"] .web-portal .admin-sidebar{background:#101010!important;border-color:#272727!important;}
+:root[data-theme="dark"] .web-portal .admin-topbar{background:#101010!important;border-color:#272727!important;}
+:root[data-theme="dark"] .web-portal .web-jaw-brand-text strong{color:#f7f3e9!important;}
+:root[data-theme="dark"] .web-portal .web-sidebar-menu button{color:#c9c7bc!important;}
+:root[data-theme="dark"] .web-portal .web-sidebar-menu button.selected{background:#ffdc59!important;color:#211a05!important;border-color:#ffdc59!important;}
+:root[data-theme="dark"] .web-portal .fl-side-profile{background:#191919!important;color:#eee!important;border-color:#303030!important;}
+:root[data-theme="light"] .web-portal .admin-body,
+:root[data-theme="light"] .web-portal .admin-main{background:#fffdf8!important;}
+:root[data-theme="light"] .web-portal .admin-sidebar{background:#fff!important;}
+:root[data-theme="light"] .web-portal .admin-topbar{background:#fff!important;}
+:root[data-theme="light"] .web-portal .web-sidebar-menu button.selected{background:#ffdc59!important;color:#211a05!important;border-color:#ffdc59!important;}
+@media(max-width:760px){
+ .web-portal .jaw-reference-hero{min-height:190px;}
+ .web-portal .jaw-hero-art{opacity:.15;}
+ .web-portal .jaw-reference-plant{min-height:180px;}
+}

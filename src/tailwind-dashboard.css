@@ -94,3 +94,11 @@
  .web-portal .jaw-hero-art{opacity:.15;}
  .web-portal .jaw-reference-plant{min-height:180px;}
 }
+
+
+/* Shared header theme selector matches the dual-mode reference. */
+.web-portal .jaw-theme-segment{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--fl-edge);border-radius:999px;background:var(--fl-surface);}
+.web-portal .jaw-theme-segment button{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;border:0;background:transparent;color:var(--fl-muted);font-size:12px;font-weight:600;transition:background .2s,color .2s;}
+.web-portal .jaw-theme-segment button.active{background:#ffdc59!important;color:#28200a!important;}
+.web-portal .jaw-theme-segment button:focus-visible{outline:2px solid #bf960f;outline-offset:2px;}
+@media(max-width:930px){.web-portal .jaw-theme-segment button{padding:7px;}.web-portal .jaw-theme-segment button svg{width:17px}.web-portal .jaw-theme-segment button{font-size:0}}

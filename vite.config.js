@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { defineConfig, loadEnv } from 'vite';
 import preact from '@preact/preset-vite';
+import tailwindcss from '@tailwindcss/vite';
 function revision() {
   try {return execFileSync('git',['rev-parse','--short=12','HEAD'],{cwd:import.meta.dirname,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}
   catch{return 'unversioned';}
@@ -14,5 +15,5 @@ export default defineConfig(({command,mode})=>{
   }
   const target='http://127.0.0.1:8001';
   const proxy={'/api':{target},'/ws':{target,ws:true},'/health':{target}};
-  return {plugins:[preact()],base:'/',define:{__JAWAI_BUILD_REVISION__:JSON.stringify(revision())},server:{host:'127.0.0.1',port:5173,strictPort:true,proxy},preview:{host:'127.0.0.1',port:5173,strictPort:true,proxy}};
+  return {plugins:[preact(),tailwindcss()],base:'/',define:{__JAWAI_BUILD_REVISION__:JSON.stringify(revision())},server:{host:'127.0.0.1',port:5173,strictPort:true,proxy},preview:{host:'127.0.0.1',port:5173,strictPort:true,proxy}};
 });

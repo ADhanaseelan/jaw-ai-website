@@ -25,8 +25,8 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Install pinned dependencies
-        run: npm ci
+      - name: Install and refresh dependencies
+        run: npm install --no-audit --no-fund
 
       - name: Run unit tests
         run: npm test
